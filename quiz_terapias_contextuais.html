@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Terapias Contextuais — Terceira Onda</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117; --surface: #181c27; --surface2: #1f2535; --border: #2a3045;
+    --accent: #4f8ef7; --accent2: #7c5cbf; --success: #3ecf8e; --error: #f75f5f;
+    --warning: #f7b955; --text: #e8eaf0; --text-dim: #8892a4; --text-dimmer: #4a5568;
+    --radius: 14px; --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 400; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 60px; }
+  .module-header { width: 100%; max-width: 720px; margin-bottom: 32px; text-align: center; }
+  .module-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); background: rgba(79,142,247,.12); border: 1px solid rgba(79,142,247,.25); border-radius: 20px; padding: 4px 14px; margin-bottom: 14px; }
+  .module-title { font-family: 'DM Serif Display', serif; font-size: clamp(28px, 6vw, 42px); line-height: 1.15; color: var(--text); margin-bottom: 8px; }
+  .module-title em { font-style: italic; color: var(--accent); }
+  .module-subtitle { font-size: 15px; color: var(--text-dim); font-weight: 300; }
+  #level-select { width: 100%; max-width: 720px; }
+  .levels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+  .level-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px 14px; cursor: pointer; transition: all .2s ease; text-align: center; position: relative; overflow: hidden; }
+  .level-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
+  .level-card.l1::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l2::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l3::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l4::before { background: linear-gradient(135deg, rgba(247,185,85,.08), transparent); }
+  .level-card.l5::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l6::before { background: linear-gradient(135deg, rgba(62,207,142,.08), transparent); }
+  .level-card:hover:not(.locked)::before { opacity: 1; }
+  .level-card:hover:not(.locked) { border-color: rgba(79,142,247,.4); transform: translateY(-2px); }
+  .level-card.locked { opacity: .4; cursor: not-allowed; }
+  .level-card.completed { border-color: var(--success); }
+  .level-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+  .level-name { font-family: 'DM Serif Display', serif; font-size: 15px; margin-bottom: 3px; }
+  .level-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+  .level-status { margin-top: 8px; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .level-status.done { color: var(--success); }
+  .level-status.locked-txt { color: var(--text-dimmer); }
+  .level-status.available { color: var(--accent); }
+  #quiz-screen { width: 100%; max-width: 720px; display: none; }
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .back-btn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all .2s; }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-level-badge { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 6px; width: 100%; margin-bottom: 28px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s ease; }
+  .question-counter { font-size: 12px; color: var(--text-dimmer); margin-bottom: 10px; text-align: right; }
+  .question-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 28px 24px; margin-bottom: 16px; }
+  .question-text { font-family: 'DM Serif Display', serif; font-size: clamp(16px, 3.5vw, 21px); line-height: 1.4; color: var(--text); }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px 18px; text-align: left; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; transition: all .18s ease; display: flex; align-items: flex-start; gap: 12px; line-height: 1.45; }
+  .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; min-width: 24px; border-radius: 6px; background: var(--surface2); font-size: 12px; font-weight: 600; color: var(--text-dim); transition: all .18s; }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,142,247,.06); }
+  .option-btn:hover:not(:disabled) .option-letter { background: var(--accent); color: #fff; }
+  .option-btn.correct { border-color: var(--success); background: rgba(62,207,142,.08); }
+  .option-btn.correct .option-letter { background: var(--success); color: #fff; }
+  .option-btn.wrong { border-color: var(--error); background: rgba(247,95,95,.08); }
+  .option-btn.wrong .option-letter { background: var(--error); color: #fff; }
+  .option-btn.reveal-correct { border-color: var(--success); background: rgba(62,207,142,.05); opacity: .7; }
+  .option-btn:disabled { cursor: default; }
+  .feedback-box { border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 16px; font-size: 14px; line-height: 1.6; display: none; animation: slideUp .25s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct { background: rgba(62,207,142,.1); border: 1px solid rgba(62,207,142,.3); color: #a8f0cf; }
+  .feedback-box.wrong { background: rgba(247,95,95,.1); border: 1px solid rgba(247,95,95,.3); color: #ffa8a8; }
+  .feedback-label { font-weight: 600; font-size: 13px; letter-spacing: .04em; margin-bottom: 5px; text-transform: uppercase; }
+  .feedback-norm { display: block; margin-top: 8px; font-size: 12px; color: var(--text-dim); font-style: italic; }
+  .next-btn { width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: var(--radius-sm); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; padding: 15px; cursor: pointer; transition: opacity .2s, transform .2s; display: none; }
+  .next-btn:hover { opacity: .9; transform: translateY(-1px); }
+  #result-screen { width: 100%; max-width: 720px; display: none; text-align: center; }
+  .result-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 40px 28px; }
+  .result-emoji { font-size: 52px; margin-bottom: 16px; display: block; }
+  .result-title { font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 8px; }
+  .result-score { font-size: 48px; font-weight: 600; color: var(--accent); margin: 16px 0 4px; }
+  .result-score-label { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; }
+  .result-message { font-size: 15px; color: var(--text-dim); line-height: 1.6; margin-bottom: 28px; max-width: 460px; margin-left: auto; margin-right: auto; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-outline { background: none; border: 1.5px solid var(--border); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; transition: all .2s; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+  #completion-banner { width: 100%; max-width: 720px; display: none; background: linear-gradient(135deg, rgba(62,207,142,.12), rgba(79,142,247,.08)); border: 1.5px solid rgba(62,207,142,.3); border-radius: var(--radius); padding: 24px; text-align: center; margin-top: 20px; }
+  #completion-banner h3 { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; color: var(--success); }
+  #completion-banner p { font-size: 14px; color: var(--text-dim); }
+  @media (max-width: 520px) { .levels-grid { grid-template-columns: repeat(2, 1fr); } .question-card { padding: 20px 16px; } .option-btn { padding: 12px 14px; font-size: 13px; } }
+</style>
+</head>
+<body>
+
+<header class="module-header">
+  <div class="module-tag">Módulo 08 · Abordagens</div>
+  <h1 class="module-title">Terapias <em>Contextuais</em></h1>
+  <p class="module-subtitle">A terceira onda: ACT · DBT · FAP · CFT · MBCT</p>
+</header>
+
+<div id="level-select">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div class="levels-grid">
+    <div class="level-card l1" id="card-1" onclick="startLevel(1)">
+      <span class="level-icon">🌱</span>
+      <div class="level-name">Nível 1</div>
+      <div class="level-desc">Fundamentos da terceira onda</div>
+      <div class="level-status available" id="status-1">Disponível</div>
+    </div>
+    <div class="level-card l2 locked" id="card-2">
+      <span class="level-icon">🍃</span>
+      <div class="level-name">Nível 2</div>
+      <div class="level-desc">ACT (Terapia de Aceitação e Compromisso)</div>
+      <div class="level-status locked-txt" id="status-2">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l3 locked" id="card-3">
+      <span class="level-icon">☯️</span>
+      <div class="level-name">Nível 3</div>
+      <div class="level-desc">DBT (Terapia Comportamental Dialética)</div>
+      <div class="level-status locked-txt" id="status-3">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l4 locked" id="card-4">
+      <span class="level-icon">🤝</span>
+      <div class="level-name">Nível 4</div>
+      <div class="level-desc">FAP (Psicoterapia Analítica Funcional)</div>
+      <div class="level-status locked-txt" id="status-4">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l5 locked" id="card-5">
+      <span class="level-icon">💗</span>
+      <div class="level-name">Nível 5</div>
+      <div class="level-desc">CFT e MBCT (compaixão e mindfulness)</div>
+      <div class="level-status locked-txt" id="status-5">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l6 locked" id="card-6">
+      <span class="level-icon">🧩</span>
+      <div class="level-name">Nível 6</div>
+      <div class="level-desc">Síntese e diferenciação</div>
+      <div class="level-status locked-txt" id="status-6">🔒 Bloqueado</div>
+    </div>
+  </div>
+
+  <div id="completion-banner">
+    <h3>🎓 Módulo Concluído!</h3>
+    <p>Você percorreu os 6 níveis das Terapias Contextuais — dos fundamentos da terceira onda à diferenciação clínica entre ACT, DBT, FAP, CFT e MBCT.</p>
+  </div>
+</div>
+
+<div id="paywall" style="display:none; width:100%; max-width:720px; text-align:center;">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div style="background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:44px 28px;">
+    <div style="font-size:46px; margin-bottom:14px;">🔒</div>
+    <h2 style="font-family:'DM Serif Display',serif; font-size:26px; margin-bottom:10px; color:var(--text);">Versão completa</h2>
+    <p style="font-size:15px; color:var(--text-dim); line-height:1.65; max-width:470px; margin:0 auto 26px;">
+      Este módulo faz parte do banco completo de questões. O módulo de <strong style="color:var(--text);">TCC</strong> está liberado para você experimentar à vontade. Para acessar este e todos os demais módulos — com as atualizações inclusas —, libere a versão completa.
+    </p>
+    <a id="btn-venda" class="btn-primary" style="display:inline-block; text-decoration:none;" href="#">Liberar acesso completo →</a>
+    <p id="aviso-link" style="display:none; font-size:12px; color:var(--text-dimmer); margin-top:14px;">(configure o link de venda em <code>LINK_VENDA</code>)</p>
+  </div>
+</div>
+
+<div id="quiz-screen">
+  <div class="quiz-top">
+    <button class="back-btn" onclick="backToMenu()">← Voltar</button>
+    <span class="quiz-level-badge" id="quiz-level-label">Nível 1</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="question-counter" id="question-counter">Pergunta 1 de 10</div>
+  <div class="question-card">
+    <p class="question-text" id="question-text"></p>
+  </div>
+  <div class="options-list" id="options-list"></div>
+  <div class="feedback-box" id="feedback-box">
+    <div class="feedback-label" id="feedback-label"></div>
+    <div id="feedback-text"></div>
+  </div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima pergunta →</button>
+</div>
+
+<div id="result-screen">
+  <div class="result-card">
+    <span class="result-emoji" id="result-emoji"></span>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-score-label" id="result-score-label"></div>
+    <p class="result-message" id="result-message"></p>
+    <div class="result-actions">
+      <button class="btn-outline" onclick="retryLevel()">Tentar novamente</button>
+      <button class="btn-primary" id="next-level-btn" onclick="goNextLevel()">Próximo nível →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASS = 80;
+
+/* ===== CONTROLE DE ACESSO (freemium) =====================================
+   MODO = "demo"     -> versão PÚBLICA: módulo pago mostra só o convite de compra.
+   MODO = "completo" -> cópia da ÁREA DE MEMBROS (Kiwify): libera tudo.
+   Ao subir este arquivo na área de membros, troque MODO para "completo".   */
+const MODO = "completo";
+const GRATIS_NA_DEMO = false;   // true só no TCC (isca grátis)
+const LINK_VENDA = "https://pay.kiwify.com.br/Q4aZkkY";             // <- cole aqui o link de vendas da Kiwify
+/* ========================================================================= */
+const LEVELS = {"1":{"label":"Nível 1 — Fundamentos da terceira onda","questions":[{"q":"O que caracteriza as terapias contextuais (terceira onda)?","correct":2,"norm":"Hayes (2004); terapias contextuais","opts":["O foco em eliminar os pensamentos disfuncionais por meio da reestruturação cognitiva, como na TCC","A interpretação de conteúdos inconscientes recalcados, trazidos à consciência pela análise","A ênfase no contexto e na função dos eventos psicológicos, não apenas na sua forma ou conteúdo","A busca por reduzir a frequência dos sintomas como o único critério legítimo de sucesso"],"feedback":"As terapias contextuais focam em mudar a função e o contexto dos eventos privados — a relação da pessoa com o que pensa e sente —, em vez de alterar o conteúdo dos pensamentos. Essa virada do conteúdo para a função é o que define a terceira onda."},{"q":"A principal diferença entre a TCC tradicional (segunda onda) e as terapias contextuais (terceira onda) é que:","correct":1,"norm":"Hayes (2004)","opts":["A terceira onda abandona qualquer base comportamental e parte para a fenomenologia","A TCC busca modificar o conteúdo dos pensamentos; as contextuais buscam mudar a relação e a função desses pensamentos","A TCC não utiliza nenhuma técnica de base comportamental, ao passo que as terapias contextuais as usam de forma exclusiva","As duas são idênticas na prática, mudando apenas o nome e a época em que surgiram"],"feedback":"A segunda onda trabalha o conteúdo e a validade do pensamento (reestruturação); a terceira muda a relação funcional com ele — aceitação, desfusão — sem precisar refutá-lo. A terceira onda expande a base comportamental, não a abandona."},{"q":"São abordagens que compõem a terceira onda (terapias contextuais):","correct":3,"norm":"terapias contextuais (terceira onda)","opts":["Psicanálise, Gestalt e ACT, reunidas pela ênfase na experiência","TCC de Beck, Terapia do Esquema e a abordagem de Rogers","Apenas a ACT, tida equivocadamente como a única representante legítima de toda a família","ACT, DBT, Psicoterapia Analítica Funcional e abordagens baseadas em mindfulness e aceitação"],"feedback":"A família contextual reúne ACT, DBT, FAP e abordagens baseadas em mindfulness e aceitação, como a MBCT. O que as agrupa é a ênfase comum em contexto, função, aceitação e valores — não uma técnica única."},{"q":"A Teoria das Molduras Relacionais (RFT) é:","correct":0,"norm":"RFT; ACT","opts":["Uma teoria comportamental sobre a linguagem e a cognição humana, que serve de base para a ACT","Uma técnica de relaxamento muscular aplicada antes da exposição ao temido","Um teste psicológico de personalidade padronizado por normas brasileiras","Um modelo psicanalítico sobre a estrutura e o funcionamento do inconsciente humano e de seus conflitos"],"feedback":"A RFT é uma teoria comportamental da linguagem e da cognição: explica como pensamentos e palavras adquirem função por meio do enquadramento relacional entre eventos. É a base conceitual sobre a qual a ACT foi construída."},{"q":"Entre os processos enfatizados pelas terapias contextuais estão:","correct":2,"norm":"terapias contextuais","opts":["Reestruturação cognitiva e supressão deliberada dos pensamentos indesejados","Associação livre e interpretação dos sonhos para acessar o inconsciente","Aceitação, mindfulness (atenção plena) e clareza de valores","Condicionamento aversivo e punição para reduzir comportamentos-problema"],"feedback":"Aceitação, mindfulness e clareza de valores são marcas comuns da família contextual. Em vez de combater o conteúdo da experiência interna, ela trabalha a abertura ao que se sente e a ação guiada pelo que importa."},{"q":"Na história das terapias comportamentais e cognitivas, a sequência das \"três ondas\" é:","correct":1,"norm":"história das TCCs","opts":["Cognitiva → comportamental → contextual, na ordem em que surgiram","Comportamental → cognitiva → contextual, na ordem em que surgiram","Contextual → comportamental → cognitiva, da mais antiga à mais nova","Humanista → comportamental → cognitiva, da mais antiga à mais nova"],"feedback":"A primeira onda foi comportamental (condicionamento), a segunda cognitiva (a TCC de Beck e Ellis) e a terceira contextual (ACT, DBT e outras). Cada onda não negou a anterior — ampliou o escopo do que se trabalha em terapia."},{"q":"Um terapeuta contextual, diante do pensamento \"sou um fracasso\", tende a:","correct":0,"norm":"terapias contextuais (ACT)","opts":["Ajudar a pessoa a mudar a relação com esse pensamento, observando-o sem se fundir a ele","Listar com a pessoa as evidências contra o pensamento até ela concluir que ele é irracional","Investigar a origem inconsciente desse pensamento ao longo da história infantil","Ignorar o pensamento e mudar de assunto para não dar importância a ele"],"feedback":"A abordagem contextual muda a função do pensamento: a pessoa aprende a notá-lo — \"estou tendo o pensamento de que sou um fracasso\" — sem ser governada por ele. Não se trata de provar que é falso, mas de tirar-lhe o poder sobre o comportamento."},{"q":"Nas terapias contextuais, \"aceitação\" significa:","correct":3,"norm":"terapias contextuais (ACT)","opts":["Concordar com tudo o que se sente e, por consequência, desistir de agir e de buscar qualquer mudança na própria vida","Gostar do sofrimento e buscá-lo como caminho de crescimento pessoal","Eliminar as emoções negativas para então poder seguir em frente","Abrir-se ao que não se pode controlar, deixando de lutar contra a experiência interna para agir conforme os valores"],"feedback":"Aceitação é a abertura ativa ao desconforto para que ele não dite o comportamento — e não resignação, gostar de sofrer ou eliminar emoções. A pessoa faz espaço para o que sente e segue em direção ao que importa."},{"q":"Sobre a base teórica da terceira onda, é correto afirmar que:","correct":2,"norm":"Hayes (2004)","opts":["Rompe completamente com o behaviorismo e passa a adotar a teoria psicanalítica","Abandona a pesquisa empírica em favor da intuição clínica do terapeuta","Mantém a base empírica e comportamental, ampliando-a com contexto, função, aceitação e mindfulness","Restringe-se a técnicas de meditação e relaxamento, sem qualquer teoria comportamental que as sustente"],"feedback":"A terceira onda expande o comportamentalismo em vez de abandoná-lo: soma contexto, função, aceitação e mindfulness, mantendo o compromisso com a evidência empírica. É uma ampliação da tradição, não uma ruptura com ela."},{"q":"Qual situação ilustra uma intervenção tipicamente contextual (e não da TCC tradicional)?","correct":0,"norm":"terapias contextuais","opts":["Ajudar o paciente a seguir agindo conforme seus valores mesmo sentindo ansiedade, sem precisar eliminá-la antes","Treinar sistematicamente o paciente a substituir cada pensamento negativo por um pensamento mais positivo e realista","Questionar com o paciente as evidências de uma crença até conseguir refutá-la","Interpretar o significado oculto de um lapso de linguagem cometido na sessão"],"feedback":"Agir conforme os valores convivendo com o desconforto — sem precisar removê-lo antes — é a marca contextual. O foco está em viver de forma significativa apesar do que se sente, não em consertar primeiro a experiência interna."}]},"2":{"label":"Nível 2 — ACT (Terapia de Aceitação e Compromisso)","questions":[{"q":"Seu paciente chega à sessão dizendo: \"Não consigo parar de pensar que sou um fracasso total.\" A resposta mais alinhada à ACT seria:","correct":2,"norm":"ACT — defusão cognitiva","opts":["Questionar com ele, uma a uma, as evidências desse pensamento até que perceba que ele não corresponde à verdade","Pedir que feche os olhos e imagine um lugar seguro e tranquilo onde esse pensamento não exista","Ajudá-lo a observar esse pensamento como um evento mental passageiro, sem precisar acreditar ou lutar contra ele","Concordar parcialmente para criar aliança e, em seguida, refutar o conteúdo aos poucos"],"feedback":"Na ACT o objetivo não é eliminar nem refutar o pensamento, mas mudar a relação do paciente com ele: \"sou um fracasso\" vira \"estou tendo o pensamento de que sou um fracasso\". Isso é a defusão cognitiva — o pensamento perde o poder sem precisar desaparecer."},{"q":"O conceito de \"flexibilidade psicológica\" na ACT pode ser definido como:","correct":0,"norm":"ACT — flexibilidade psicológica","opts":["Entrar em contato com o momento presente e agir conforme os próprios valores, mesmo com pensamentos e emoções difíceis","A capacidade de suprimir os pensamentos negativos com eficiência cada vez maior","A habilidade de adaptar as crenças nucleares conforme o contexto à volta muda","O estado de ausência completa de sofrimento emocional que seria finalmente alcançado ao término do processo terapêutico"],"feedback":"Flexibilidade psicológica é o conceito central da ACT: não é sentir-se bem, é conseguir agir de forma valorosa mesmo quando a mente e o corpo geram desconforto. É o oposto da rigidez, em que a vida se organiza inteira em torno de evitar o que é difícil."},{"q":"Na ACT, \"fusão cognitiva\" ocorre quando:","correct":1,"norm":"ACT — fusão cognitiva","opts":["O terapeuta e o paciente chegam juntos a um consenso a respeito de quais são as crenças nucleares disfuncionais","O paciente trata os próprios pensamentos como verdades literais, como se a mente transmitisse fatos absolutos","Duas técnicas cognitivas diferentes são aplicadas ao mesmo tempo na mesma sessão","O paciente integra perspectivas de diferentes abordagens terapêuticas num só método"],"feedback":"Fusão cognitiva é quando a pessoa se cola ao conteúdo dos pensamentos e os trata como fatos: \"sou burro\" vira verdade, não um pensamento. A imagem da mente como um noticiário ao vivo ajuda — ela não para de transmitir, mas não precisamos crer em tudo que passa."},{"q":"Os seis processos centrais da ACT formam o que Hayes chama de \"Hexaflex\". Qual dos itens abaixo NÃO é um desses processos?","correct":3,"norm":"ACT — Hexaflex","opts":["Aceitação dos eventos internos","Defusão cognitiva dos pensamentos","Ação comprometida com valores","Reestruturação cognitiva das crenças"],"feedback":"A reestruturação cognitiva é técnica da TCC tradicional, não da ACT. Os seis processos do Hexaflex são aceitação, defusão, contato com o momento presente, self como contexto, valores e ação comprometida — nenhum deles busca alterar o conteúdo do pensamento."},{"q":"A famosa \"Metáfora do Ônibus\" na ACT ilustra:","correct":2,"norm":"ACT — metáforas","opts":["A importância de o terapeuta conduzir a sessão com direção firme e bem definida","A ideia de que todos os pensamentos têm o mesmo peso e merecem o mesmo tratamento","O paciente como motorista da própria vida, seguindo seus valores mesmo com passageiros barulhentos (pensamentos e emoções)","A necessidade de o paciente aprender a desembarcar e se afastar de todas as situações emocionalmente difíceis que enfrenta"],"feedback":"Na metáfora, o paciente é o motorista e os pensamentos e emoções difíceis são passageiros que gritam e tentam tomar o volante. A ACT propõe seguir dirigindo na direção dos valores sem precisar expulsar os passageiros nem obedecer ao que eles mandam."},{"q":"A principal diferença entre aceitação na ACT e resignação passiva é:","correct":0,"norm":"ACT — aceitação","opts":["A aceitação na ACT é um ato ativo de abertura ao que não se pode controlar, mantendo o movimento em direção aos valores","Não existe diferença real entre as duas: aceitar é sempre uma forma de se resignar","A resignação serve para os sintomas físicos, e a aceitação, para os sintomas emocionais","A aceitação na ACT envolveria necessariamente aprovar, endossar e até desejar aquilo que está sendo aceito pela pessoa"],"feedback":"Aceitação na ACT não é \"tudo bem, vou ficar assim\": é abertura ativa ao desconforto para que ele não dite o comportamento. A pessoa acolhe a ansiedade e segue em direção ao que importa. Resignação é desistir; aceitação é continuar, com o desconforto no banco de trás."},{"q":"Um paciente descreve sua relação com a ansiedade assim: \"Faço tudo para não sentir. Evito situações, não saio, fico em casa, recuso convites.\" Na linguagem da ACT, esse padrão se chama:","correct":3,"norm":"ACT — evitação experiencial","opts":["Defusão adaptativa diante das emoções","Mindfulness aplicado de forma sistemática às situações sociais difíceis","Regulação emocional de nível avançado","Evitação experiencial — exatamente o que a ACT trata como o problema central"],"feedback":"Evitação experiencial é o padrão de tentar controlar, suprimir ou fugir das experiências internas, mesmo quando isso reduz a qualidade de vida. Para a ACT, o problema não é a ansiedade em si, mas a guerra travada contra ela — e essa guerra costuma ampliar o sofrimento."},{"q":"O \"self como contexto\" na ACT se diferencia do \"self como conteúdo\" porque:","correct":1,"norm":"ACT — self como contexto","opts":["O self como contexto seria construído socialmente, ao passo que o self como conteúdo seria algo inato e imutável","No self como contexto, a pessoa se identifica com o observador dos pensamentos, e não com os pensamentos em si","O self como contexto só pode ser trabalhado nas fases finais e mais avançadas da terapia","O self como contexto se refere à identidade profissional e ao papel social do paciente"],"feedback":"Self como conteúdo é definir-se pelos próprios pensamentos (\"sou ansioso\", \"sou um fracasso\"). Self como contexto é a perspectiva do observador — o \"eu\" que percebe os pensamentos sem se reduzir a eles e que permanece estável mesmo quando eles mudam."},{"q":"Um estudante de psicologia, após ler sobre ACT, conclui: \"Então a ACT é basicamente mindfulness + valores. É igual ao budismo com nome científico.\" Essa afirmação é:","correct":0,"norm":"ACT — RFT","opts":["Parcialmente verdadeira: a ACT tem influências budistas, mas se fundamenta numa teoria comportamental da linguagem (a Teoria das Molduras Relacionais)","Totalmente correta, já que o próprio Hayes admitiu ser uma releitura direta do budismo","Completamente equivocada, pois a ACT não guarda absolutamente nenhuma relação com práticas contemplativas, sejam elas orientais ou ocidentais","Verdadeira apenas quando se considera a terceira geração mais recente da ACT"],"feedback":"A ACT tem, sim, convergências com práticas budistas, especialmente no mindfulness e na noção de sofrimento ligado ao apego. Mas sua fundamentação é a Teoria das Molduras Relacionais, uma teoria comportamental da cognição com décadas de pesquisa: oriental na filosofia, ocidental na estrutura."},{"q":"Ao final de um processo em ACT bem-sucedido, o paciente ideal seria aquele que:","correct":2,"norm":"ACT — objetivos terapêuticos","opts":["Não sente mais nenhuma ansiedade nem qualquer pensamento negativo a respeito de si mesmo","Consegue identificar e eliminar com rapidez qualquer pensamento que venha a considerar disfuncional ou negativo","Age de acordo com seus valores mesmo quando a mente gera desconforto, sabendo que o desconforto não é o inimigo","Atingiu um estado permanente e ininterrupto de mindfulness e presença plena"],"feedback":"O critério de sucesso na ACT não é a ausência de sofrimento, mas a presença de uma vida valorosa apesar dele. Ao final, a pessoa ainda terá pensamentos difíceis e ansiedade — a diferença é que esses eventos internos deixam de governar o seu comportamento."}]},"3":{"label":"Nível 3 — DBT (Terapia Comportamental Dialética)","questions":[{"q":"A DBT foi desenvolvida por Marsha Linehan, tendo como foco original:","correct":2,"norm":"Linehan; DBT","opts":["A prevenção de recaída em pessoas com depressão recorrente, já em remissão","O autocriticismo e a vergonha persistentes, com dificuldade de autoacolhimento","O transtorno de personalidade borderline e os comportamentos suicidas e autolesivos crônicos","Os déficits de repertório interpessoal que aparecem na própria relação terapêutica"],"feedback":"A DBT nasceu para tratar o transtorno de personalidade borderline e o risco suicida e autolesivo crônico, em que a TCC padrão se mostrava insuficiente. Combina estratégias de mudança com estratégias de aceitação e validação."},{"q":"A dialética central da DBT, que dá nome à abordagem, é a tensão entre:","correct":1,"norm":"Linehan; DBT","opts":["O consciente e o inconsciente, trazidos à tona pela interpretação dos sonhos e dos atos falhos","Aceitação e mudança — validar a pessoa como ela é e, ao mesmo tempo, trabalhar para que mude","O reforço e a punição como vias de controle do comportamento","O passado e o presente como focos do trabalho terapêutico"],"feedback":"O coração da DBT é a síntese entre aceitar/validar o paciente e promover a mudança: \"você está fazendo o melhor que pode E precisa fazer melhor\". É essa tensão entre acolher e transformar que dá o nome à abordagem."},{"q":"Os quatro módulos de habilidades treinados na DBT são:","correct":3,"norm":"Linehan; DBT","opts":["Mindfulness, reestruturação cognitiva, regulação emocional e exposição gradual","Aceitação, defusão, valores e ação comprometida, conforme o hexaflex","Mindfulness, regulação emocional, tolerância ao mal-estar e reestruturação cognitiva","Mindfulness, regulação emocional, tolerância ao mal-estar e efetividade interpessoal"],"feedback":"Os quatro módulos de habilidades da DBT são mindfulness, regulação emocional, tolerância ao mal-estar e efetividade interpessoal. Eles equilibram as habilidades de aceitação (mindfulness, tolerância) com as de mudança (regulação, efetividade)."},{"q":"Na DBT, a validação consiste em:","correct":0,"norm":"Linehan; DBT","opts":["Reconhecer e comunicar que a experiência e as emoções do paciente fazem sentido em seu contexto, sem abrir mão de buscar mudança","Concordar que o paciente está sempre certo a respeito de tudo e, por isso, não propor a ele nenhuma mudança de comportamento","Aprovar todos os comportamentos do paciente, incluindo aqueles que envolvem risco","Adiar qualquer intervenção até que o paciente se sinta inteiramente bem"],"feedback":"Validar é acolher a experiência do paciente como compreensível dentro do contexto dele — sem renunciar à outra ponta da dialética, que é a mudança. Acolher não significa concordar com tudo nem aprovar comportamentos de risco."},{"q":"O módulo de tolerância ao mal-estar (distress tolerance) na DBT visa:","correct":2,"norm":"Linehan; DBT","opts":["Eliminar de forma definitiva e permanente as emoções intensas para que elas jamais voltem a surgir na vida da pessoa","Identificar e refutar os pensamentos distorcidos por trás da crise","Atravessar momentos de crise sem agir de forma impulsiva ou destrutiva, suportando o sofrimento que não pode ser mudado de imediato","Aumentar a frequência de atividades prazerosas ao longo da semana"],"feedback":"Tolerância ao mal-estar é sobreviver à crise aguda sem piorá-la — sem impulsividade ou autolesão —, aceitando o que não pode ser mudado naquele momento. É uma habilidade de aceitação, voltada à travessia, não à eliminação do sofrimento."},{"q":"O módulo de regulação emocional na DBT difere do de tolerância ao mal-estar porque:","correct":1,"norm":"Linehan; DBT","opts":["São, na prática, o mesmo módulo, apenas com nomes diferentes","A regulação emocional foca em compreender e modular as emoções ao longo do tempo; a tolerância ao mal-estar, em sobreviver à crise aguda sem piorá-la","A regulação emocional foca em ajudar a pessoa a sobreviver à crise aguda; a tolerância ao mal-estar, em modular as emoções no longo prazo","Apenas a regulação emocional faz uso de práticas de mindfulness"],"feedback":"Regular emoções é entender, reduzir a vulnerabilidade e modificar respostas ao longo do tempo; tolerar o mal-estar é atravessar a crise aguda sem piorá-la. Um atua na prevenção e no manejo de fundo; o outro, no momento do pico."},{"q":"O formato clássico do tratamento completo em DBT inclui:","correct":0,"norm":"Linehan; DBT","opts":["Terapia individual somada a grupo de treino de habilidades, além de coaching telefônico e equipe de consultoria ao terapeuta","Apenas sessões individuais, sem qualquer trabalho em grupo","Apenas o grupo de treino de habilidades, conduzido por dois terapeutas, sem nenhum acompanhamento individual em paralelo","Apenas o atendimento em momentos de crise, sob demanda"],"feedback":"A DBT padrão combina terapia individual, grupo de treino de habilidades, coaching telefônico nas crises e uma equipe de consultoria que apoia o próprio terapeuta. É um pacote integrado, não uma única modalidade isolada."},{"q":"A análise em cadeia (chain analysis), na DBT, serve para:","correct":3,"norm":"Linehan; DBT","opts":["Treinar as habilidades de efetividade interpessoal em contexto de grupo","Validar a experiência emocional do paciente, sem buscar qualquer mudança","Praticar e treinar com o paciente a aceitação radical de eventos dolorosos do passado que ele já não consegue mudar de modo algum","Detalhar passo a passo a sequência de eventos, pensamentos, emoções e ações que levaram a um comportamento-problema, para entender sua função"],"feedback":"A análise em cadeia mapeia a sequência completa — gatilho, vulnerabilidades, elos intermediários, comportamento e consequências — que culmina no comportamento-alvo. O objetivo é entender a função daquele comportamento para então construir alternativas."},{"q":"A \"aceitação radical\" trabalhada na DBT significa:","correct":2,"norm":"Linehan; DBT","opts":["Gostar da realidade dolorosa e chegar a aprová-la como algo bom","Concordar passivamente que nada na situação poderá ser mudado e, a partir dessa conclusão, simplesmente desistir de qualquer ação","Aceitar plenamente a realidade como ela é, em vez de lutar contra o que não se pode mudar, reduzindo o sofrimento adicional gerado pela recusa","Esquecer aquilo que aconteceu para que deixe de doer"],"feedback":"Aceitação radical é deixar de lutar contra a realidade que não se pode mudar — o que reduz o sofrimento secundário que a recusa acrescenta. Não é gostar, aprovar nem desistir; é parar de brigar com o que já é fato."},{"q":"Uma paciente com transtorno de personalidade borderline faz automutilação para regular emoções intensas. Na DBT, a resposta mais adequada é:","correct":0,"norm":"Linehan; DBT","opts":["Fazer a análise em cadeia do episódio, validar o sofrimento e treinar habilidades alternativas de tolerância ao mal-estar e regulação emocional","Validar o sofrimento da paciente e simplesmente aguardar que o comportamento de automutilação cesse por conta própria com o tempo","Confrontar a paciente sobre as consequências do ato para gerar medo e motivação","Suspender a terapia até que a paciente consiga parar de se automutilar sozinha"],"feedback":"A DBT entende a função do comportamento (regular emoções intensas), valida o sofrimento e ensina habilidades alternativas para a paciente alcançar o mesmo efeito sem se machucar. Validar e mudar caminham juntos — essa é a dialética em ação."}]},"4":{"label":"Nível 4 — FAP (Psicoterapia Analítica Funcional)","questions":[{"q":"A FAP, de Kohlenberg e Tsai, distingue-se das demais terapias de terceira onda principalmente por:","correct":2,"norm":"Kohlenberg & Tsai; FAP","opts":["Pelo treino de habilidades em grupo, voltado ao uso posterior fora da sessão","Pela prática de mindfulness para descentrar-se dos próprios pensamentos","Por usar a relação terapêutica como contexto de mudança, reforçando naturalmente os comportamentos-alvo que surgem no aqui e agora da sessão","Pelo esclarecimento sistemático dos valores do cliente e pela desfusão cognitiva diante dos pensamentos difíceis que surgem na sessão"],"feedback":"A marca da FAP é tratar a própria relação terapêutica, em tempo real, como o palco da mudança: o terapeuta reforça naturalmente os comportamentos de melhora que emergem na sessão. A sessão funciona como um laboratório vivo das relações do cliente."},{"q":"Na FAP, os \"comportamentos clinicamente relevantes\" (CRBs) são:","correct":0,"norm":"Kohlenberg & Tsai; FAP","opts":["Comportamentos do cliente que ocorrem dentro da sessão e têm a mesma função dos seus problemas da vida cotidiana","Apenas os comportamentos que o próprio cliente relata ter apresentado fora da sessão, no seu dia a dia","Os escores que o cliente obtém em testes psicológicos padronizados","Os pensamentos automáticos que o cliente registra em tarefa de casa"],"feedback":"Os CRBs aparecem dentro da sessão e são funcionalmente equivalentes aos problemas da vida do cliente — é por isso que a relação terapêutica vira o laboratório onde a mudança pode acontecer ao vivo."},{"q":"Os CRB1, na FAP, são:","correct":3,"norm":"Kohlenberg & Tsai; FAP","opts":["Comportamentos de melhora e progresso que o cliente apresenta na sessão","Interpretações e explicações que o cliente faz sobre o próprio comportamento e sobre as suas causas","Comportamentos que ocorrem somente fora da terapia, no dia a dia do cliente","Comportamentos-problema do cliente que ocorrem na sessão e que se espera que diminuam ao longo da terapia"],"feedback":"CRB1 são os comportamentos-problema do cliente manifestos na própria sessão — muitas vezes esquivas e padrões interpessoais disfuncionais — e que se espera reduzir ao longo do tratamento."},{"q":"Os CRB2, na FAP, são:","correct":1,"norm":"Kohlenberg & Tsai; FAP","opts":["Comportamentos-problema do cliente que devem diminuir com a terapia","Comportamentos de melhora ou progresso do cliente que surgem na sessão e devem ser reforçados para aumentar de frequência","Explicações e interpretações que o próprio cliente faz a respeito do seu comportamento e das suas relações funcionais","Comportamentos do terapeuta diante das reações do cliente"],"feedback":"CRB2 são os avanços do cliente que aparecem na sessão — por exemplo, expressar um sentimento antes evitado. O terapeuta os reforça de forma natural e imediata para que se tornem mais frequentes dentro e fora da terapia."},{"q":"Os CRB3, na FAP, referem-se a:","correct":2,"norm":"Kohlenberg & Tsai; FAP","opts":["Comportamentos-problema que o cliente apresenta na sessão","Comportamentos de melhora e progresso que o cliente apresenta espontaneamente ao longo das sessões de terapia","Descrições e interpretações que o próprio cliente faz sobre seu comportamento e suas relações funcionais (causas e efeitos)","Reforçadores de natureza farmacológica usados no tratamento"],"feedback":"CRB3 são os momentos em que o cliente interpreta o próprio comportamento, identificando antecedentes e consequências — ou seja, faz uma análise funcional de si mesmo. É um sinal de que ele está internalizando o trabalho."},{"q":"Um traço distintivo da FAP é que o reforço dado pelo terapeuta ao CRB2 deve ser, preferencialmente:","correct":0,"norm":"Kohlenberg & Tsai; FAP","opts":["Natural — uma resposta genuína do terapeuta, semelhante ao efeito que o comportamento produziria em relações reais","Arbitrário, como dar pontos ou fichas a cada acerto do cliente","Adiado para o fim do tratamento, momento em que todos os ganhos do cliente são finalmente revisados em conjunto","Inexistente, já que essa abordagem não trabalha com a ideia de reforço"],"feedback":"A FAP valoriza o reforço natural e contingente, dado no momento e parecido com o efeito que o comportamento teria fora da terapia. É essa naturalidade que permite a generalização do ganho para a vida real do cliente."},{"q":"Diferentemente de abordagens contextuais que trabalham sobretudo com exercícios estruturados ou com relatos do cotidiano, a FAP privilegia:","correct":3,"norm":"Kohlenberg & Tsai; FAP","opts":["O treino de habilidades em grupo para uso posterior fora da sessão","A prática de mindfulness para descentrar-se dos próprios pensamentos","O esclarecimento dos valores do cliente e a desfusão cognitiva diante dos pensamentos difíceis que surgem na sessão","O comportamento que emerge no aqui e agora da própria relação terapêutica, usado como contexto direto de mudança"],"feedback":"A FAP concentra o trabalho no que acontece ao vivo, na própria relação terapêutica, por meio dos CRBs. Em vez de exercícios ou relatos do que ocorreu fora, ela aproveita o que se passa entre terapeuta e cliente em tempo real."},{"q":"Dizer que a FAP é uma abordagem \"idiográfica\" significa que ela:","correct":1,"norm":"FAP","opts":["Usa exatamente o mesmo alvo terapêutico padronizado e fixo para todos os clientes que atende em sua prática","Constrói uma formulação única para cada cliente, focando na função do comportamento, e não na sua forma aparente","Classifica os clientes em categorias diagnósticas fixas e predefinidas","Mede os traços do cliente com base em normas populacionais médias"],"feedback":"Idiográfico quer dizer \"sob medida\": a FAP monta uma formulação própria para cada cliente, centrada na função do comportamento — o que ele produz no contexto — e não na forma como ele aparece. Cada caso tem seu próprio mapa."},{"q":"Entre as \"regras\" que orientam o terapeuta FAP estão observar e evocar CRBs e, em seguida:","correct":0,"norm":"Kohlenberg & Tsai; FAP","opts":["Reforçar naturalmente os CRB2 e avaliar o efeito do próprio responder sobre o cliente, promovendo a generalização para fora da sessão","Reforçar os CRB1, para que o cliente se sinta acolhido em seus padrões habituais","Aguardar que os comportamentos clinicamente relevantes ocorram fora da sessão para só então interpretá-los no encontro seguinte","Substituir o reforço natural por elogios padronizados a cada resposta do cliente"],"feedback":"As regras da FAP incluem observar e evocar os CRBs, reforçar naturalmente os CRB2, avaliar o efeito do próprio responder sobre o cliente e interpretar funcionalmente para promover a generalização do que melhorou na sessão para a vida fora dela."},{"q":"Um cliente que costuma se calar e evitar falar de sentimentos consegue, em sessão, expressar o que sente ao terapeuta. Na FAP, esse momento é:","correct":2,"norm":"Kohlenberg & Tsai; FAP","opts":["Um CRB1, comportamento-problema que deve ser reduzido","Irrelevante para a terapia, justamente por ter ocorrido dentro do contexto da própria sessão","Um CRB2 — uma melhora em sessão — que o terapeuta deve reforçar de forma natural","O resultado de um teste psicológico aplicado na sessão"],"feedback":"Quando o problema era se calar, expressar um sentimento ao terapeuta é justamente um CRB2: um avanço que surge ao vivo. O terapeuta deve reforçá-lo de forma natural e imediata para que esse comportamento de abertura aumente."}]},"5":{"label":"Nível 5 — CFT e MBCT (compaixão e mindfulness)","questions":[{"q":"A Terapia Focada na Compaixão (CFT), de Paul Gilbert, baseia-se na ideia de que as emoções são reguladas por:","correct":1,"norm":"Gilbert; CFT","opts":["Um sistema único de recompensa, que aprende por reforço e por punição","Três sistemas de regulação emocional — ameaça, busca/realização (incentivo) e segurança/contentamento","Dois sistemas opostos entre si: o de aproximação e o de evitação","Um sistema voltado à ativação comportamental e outro voltado à inibição comportamental da pessoa"],"feedback":"A CFT parte de três sistemas de regulação emocional: o de ameaça (medo, raiva), o de busca/realização (motivação, conquista) e o de segurança/contentamento (calma, vínculo). O trabalho terapêutico busca equilibrar esses sistemas."},{"q":"No modelo da CFT, o sistema responsável por sensações de calma, segurança e vínculo afetivo é o de:","correct":2,"norm":"Gilbert; CFT","opts":["Ameaça, sistema ligado à defesa do organismo diante do perigo","Busca e realização, ligado à motivação","Segurança e contentamento, ligado à afiliação e ao acolhimento","Punição, ligado à supressão de respostas"],"feedback":"O sistema de segurança/contentamento gera calma, afiliação e acolhimento (o chamado soothing). É justamente esse sistema que a CFT busca ativar por meio da autocompaixão, para equilibrar um sistema de ameaça hiperativo."},{"q":"A CFT é especialmente indicada para pacientes que:","correct":0,"norm":"Gilbert; CFT","opts":["Apresentam alto autocriticismo e vergonha, em que a reestruturação cognitiva sozinha costuma ter efeito limitado","Têm fobias específicas simples e bem delimitadas","Buscam apenas treino de habilidades sociais pontuais","Não apresentam praticamente nenhum sofrimento emocional digno de atenção clínica no momento da avaliação"],"feedback":"A CFT brilha com autocrítica e vergonha intensas — quadros em que mudar o conteúdo do pensamento não basta, sendo preciso desenvolver a capacidade de se acolher. O objetivo é cultivar uma mente compassiva consigo mesmo."},{"q":"Na CFT, o sistema de busca/realização (incentivo) distingue-se do de segurança/contentamento porque:","correct":3,"norm":"Gilbert; CFT","opts":["São, na verdade, o mesmo sistema com nomes diferentes","O sistema de busca geraria calma e vínculo, ao passo que o de segurança geraria a motivação e a conquista","Apenas o de busca existe nas pessoas com perfil autocrítico","O de busca está ligado a motivação, conquista e entusiasmo; o de segurança, a calma, acolhimento e afiliação"],"feedback":"O sistema de busca/realização move a pessoa rumo a metas, com entusiasmo e conquista; o de segurança/contentamento traz calma e vínculo. Confundir os dois leva a achar que estar sempre \"buscando\" produz paz — quando a paz vem do sistema de segurança."},{"q":"Desenvolver autocompaixão na CFT tem como função:","correct":2,"norm":"Gilbert; CFT","opts":["Justificar e desculpar todos os próprios erros para se sentir melhor","Eliminar de vez o sistema de ameaça do funcionamento da pessoa","Ativar o sistema de segurança/contentamento, equilibrando um sistema de ameaça hiperativo, típico da autocrítica","Aumentar a autocrítica de forma controlada e deliberada para gerar no paciente mais disciplina e produtividade"],"feedback":"A autocompaixão ativa o sistema de segurança/contentamento, que ajuda a regular o sistema de ameaça hiperativo na autocrítica e na vergonha. Não é autoindulgência: é desenvolver um tom interno de cuidado que acalma a defesa constante."},{"q":"A Terapia Cognitiva Baseada em Mindfulness (MBCT), de Segal, Williams e Teasdale, foi desenvolvida principalmente para:","correct":1,"norm":"Segal, Williams & Teasdale; MBCT","opts":["Tratar o episódio depressivo em fase aguda e grave","Prevenir recaídas em pessoas com histórico de depressão recorrente","Substituir a medicação em quadros psicóticos estabilizados","Tratar fobias específicas por meio da exposição gradual"],"feedback":"A MBCT foi criada para prevenir recaídas depressivas, sobretudo em quem já teve vários episódios. Ensina a reconhecer cedo os padrões mentais que antecedem a recaída e a relacionar-se com eles de outra forma."},{"q":"Sobre o uso da MBCT, é correto afirmar que:","correct":0,"norm":"MBCT","opts":["É voltada à prevenção de recaída e não é a indicação de primeira linha para o episódio depressivo em fase aguda","É indicada justamente para o episódio agudo e grave, em substituição à TCC","Serve para qualquer transtorno de forma totalmente indistinta, sem nenhuma indicação específica de uso","Rejeita por completo a ideia de que os pensamentos influenciam as emoções"],"feedback":"A MBCT é uma intervenção preventiva, pensada para os períodos entre episódios, e não o tratamento de escolha na fase aguda. Seu foco é reduzir a probabilidade de recaída em quem já teve depressão recorrente."},{"q":"A \"descentração\" trabalhada na MBCT consiste em:","correct":3,"norm":"MBCT","opts":["Substituir deliberadamente os pensamentos negativos por outros pensamentos mais positivos e adaptativos","Refutar a validade dos pensamentos com base em evidências","Suprimir ativamente os pensamentos indesejados quando surgem","Observar os pensamentos como eventos mentais passageiros, sem se identificar com eles nem tomá-los como fatos"],"feedback":"Descentrar é ver o pensamento como um evento mental que passa — não como uma verdade nem como o próprio eu. Em vez de discutir o conteúdo, a pessoa muda a relação com ele, ganhando espaço para escolher como responder."},{"q":"Na MBCT, a distinção entre o modo \"fazer\" (doing) e o modo \"ser\" (being) indica que:","correct":2,"norm":"MBCT","opts":["O modo \"fazer\" é sempre o objetivo final a ser buscado na terapia","O modo 'ser' consistiria em resolver os problemas de forma analítica, ao passo que o modo 'fazer' consistiria em apenas observar a experiência presente","O modo \"fazer\" busca resolver discrepâncias de forma analítica e ruminativa, enquanto o modo \"ser\" cultiva a presença e a observação aberta da experiência","Os dois modos são idênticos e intercambiáveis na prática"],"feedback":"O modo \"fazer\" é o da mente que rumina tentando resolver discrepâncias; o modo \"ser\" é o da presença atenta, que observa a experiência sem precisar consertá-la. A MBCT ajuda a perceber quando se está preso no modo \"fazer\" e a transitar para o \"ser\"."},{"q":"Um paciente teve três episódios depressivos, está atualmente em remissão e quer reduzir o risco de recair. A abordagem contextual mais indicada é:","correct":0,"norm":"MBCT","opts":["A Terapia Cognitiva Baseada em Mindfulness, voltada à prevenção de recaída depressiva","A mesma terapia baseada em mindfulness, porém aplicada a um episódio agudo em curso","A Terapia Focada na Compaixão, para reduzir um quadro de natureza psicótica","A Terapia Comportamental Dialética, por se tratar de risco suicida iminente"],"feedback":"Histórico de episódios recorrentes, remissão atual e objetivo de prevenir recaída descrevem exatamente o cenário para o qual a MBCT foi criada. Ela atua no intervalo entre episódios, fortalecendo a observação atenta dos sinais precoces."}]},"6":{"label":"Nível 6 — Síntese e diferenciação","questions":[{"q":"O elemento que UNE as diferentes terapias contextuais (ACT, DBT, FAP, CFT, MBCT) é:","correct":2,"norm":"terapias contextuais","opts":["O objetivo comum de eliminar os sintomas por meio da reestruturação e da modificação do conteúdo dos pensamentos disfuncionais","A interpretação do inconsciente e dos conflitos recalcados na infância","O foco no contexto e na função dos eventos psicológicos, com ênfase em aceitação, mindfulness e ação valorada, em vez de mudar o conteúdo","O uso exclusivo de medicação como via principal de tratamento"],"feedback":"O que une a família contextual é trabalhar a relação e a função das experiências internas — aceitar, observar com atenção plena e agir conforme valores — em vez de focar em alterar o conteúdo dos pensamentos. É a herança comum da terceira onda."},{"q":"Uma diferença central entre DBT e ACT é que:","correct":1,"norm":"terapias contextuais","opts":["A ACT se estrutura em torno de quatro módulos de treino de habilidades, ao passo que a DBT é que se organiza em torno dos seis processos do hexaflex","A DBT organiza-se em torno da dialética aceitação × mudança e do treino de habilidades; a ACT, em torno da flexibilidade psicológica e dos seis processos do hexaflex","A ACT trata o borderline, ao passo que a DBT trata fobias específicas","Não há diferença relevante entre as duas abordagens"],"feedback":"A DBT organiza-se em torno da dialética aceitação × mudança e de quatro módulos de habilidades; a ACT, em torno da flexibilidade psicológica e dos seis processos do hexaflex. Compartilham a raiz contextual, mas estruturam o trabalho de modos distintos."},{"q":"O que distingue a FAP das demais terapias contextuais é o seu foco em:","correct":3,"norm":"FAP","opts":["Reestruturar as crenças nucleares formadas ao longo da infância","Aplicar protocolos estruturados de mindfulness em formato de grupo","Trabalhar os valores do cliente principalmente por meio de metáforas e de exercícios vivenciais estruturados","Usar a própria relação terapêutica, no aqui e agora da sessão, como o principal contexto de mudança"],"feedback":"A marca da FAP é usar a relação terapêutica em tempo real como instrumento de mudança, por meio dos comportamentos clinicamente relevantes (CRBs) que surgem na sessão. É a abordagem que mais aposta no que acontece entre terapeuta e cliente ao vivo."},{"q":"A CFT seria a abordagem contextual de escolha, em comparação às demais, sobretudo quando o quadro central é:","correct":0,"norm":"Gilbert; CFT","opts":["Autocriticismo intenso e vergonha, com dificuldade de se acolher","Desregulação emocional grave acompanhada de automutilação","Necessidade de prevenir recaída depressiva após vários episódios","Déficits no repertório interpessoal que aparecem na relação terapêutica"],"feedback":"Autocrítica e vergonha intensas são o território da CFT, que trabalha o desenvolvimento de uma mente compassiva consigo mesmo. Quando o problema central é não conseguir se acolher, é a abordagem mais direcionada da família contextual."},{"q":"Paciente com transtorno de personalidade borderline, desregulação emocional intensa e automutilação. A abordagem contextual com maior suporte para o caso é:","correct":2,"norm":"DBT","opts":["A Terapia Cognitiva Baseada em Mindfulness, focada na atenção plena","A Psicoterapia Analítica Funcional, aplicada isoladamente","A Terapia Comportamental Dialética (DBT)","Apenas psicoeducação sobre o quadro, sem intervenção estruturada"],"feedback":"A DBT foi desenhada exatamente para o transtorno de personalidade borderline com desregulação emocional e autolesão, com forte suporte de evidência. Reúne manejo de crise, treino de habilidades e a dialética entre validar e promover mudança."},{"q":"Para um paciente cujo núcleo do sofrimento é a vergonha e a autocrítica corrosiva, a abordagem contextual mais direcionada é:","correct":1,"norm":"Gilbert; CFT","opts":["A Terapia Comportamental Dialética (DBT)","A Terapia Focada na Compaixão (CFT)","A Terapia Cognitiva Baseada em Mindfulness (MBCT)","A Psicoterapia Analítica Funcional (FAP)"],"feedback":"A CFT foi desenvolvida justamente para a autocrítica e a vergonha, ajudando a pessoa a cultivar uma postura interna compassiva. Quando esse é o núcleo do sofrimento, é a escolha mais direcionada entre as terapias contextuais."},{"q":"Para prevenir recaídas em alguém com histórico de depressão recorrente, atualmente em remissão, a escolha contextual mais indicada é:","correct":0,"norm":"MBCT","opts":["A Terapia Cognitiva Baseada em Mindfulness, de base atencional","A Psicoterapia Analítica Funcional, de base relacional","A Terapia Comportamental Dialética, com treino de habilidades","A Terapia Focada na Compaixão, centrada na autocompaixão"],"feedback":"A MBCT é, por excelência, a abordagem de prevenção de recaída depressiva, voltada ao período de remissão de quem já teve episódios recorrentes. Ensina a notar cedo os sinais de recaída e a responder com atenção plena."},{"q":"Sobre a base das terapias contextuais, é correto afirmar que:","correct":3,"norm":"terapias contextuais","opts":["Derivam da psicanálise e do estudo sistemático do inconsciente","Abandonam a pesquisa empírica em favor da experiência subjetiva","São completamente incompatíveis entre si e não compartilham absolutamente nenhum princípio teórico em comum","Compartilham a tradição comportamental e empírica e a sensibilidade ao contexto e à função, ainda que com técnicas próprias"],"feedback":"Todas as terapias contextuais têm raiz comportamental e empírica e compartilham o foco no contexto e na função dos eventos psicológicos — ainda que cada uma desenvolva técnicas próprias. É essa base comum que as agrupa como família."},{"q":"Em relação à TCC tradicional (segunda onda), as terapias contextuais (terceira onda):","correct":2,"norm":"terapias contextuais","opts":["Buscam, como a TCC, modificar o conteúdo dos pensamentos por reestruturação","Mudam diretamente o conteúdo dos pensamentos por reestruturação, ao passo que a TCC tradicional é que muda a relação e a função que se tem com cada um deles","Tendem a mudar a relação e a função dos eventos internos (aceitação, mindfulness, valores), enquanto a TCC foca em modificar o conteúdo e a validade dos pensamentos","São idênticas à TCC, sem nenhuma diferença de foco ou de técnica"],"feedback":"As contextuais mudam a relação e a função dos eventos internos — por aceitação, mindfulness e valores —, enquanto a TCC tradicional foca em modificar o conteúdo e a validade dos pensamentos. São caminhos diferentes para lidar com o mesmo sofrimento."},{"q":"Um paciente diz: \"já tentei de tudo para parar de me sentir ansioso e nada funciona; minha vida parou esperando isso melhorar.\" Numa lógica contextual, o caminho seria:","correct":0,"norm":"terapias contextuais","opts":["Ajudá-lo a agir conforme o que importa para ele já agora, abrindo espaço para a ansiedade em vez de condicionar a vida ao seu desaparecimento","Garantir que toda a ansiedade do paciente seja eliminada por completo antes de ele voltar a retomar a sua vida e os seus projetos","Investigar a origem inconsciente da ansiedade ao longo da infância","Refutar uma a uma as crenças ansiosas até que elas desapareçam"],"feedback":"A lógica contextual desfaz a ideia de \"só vou viver quando a ansiedade passar\": o paciente age em direção aos seus valores com o desconforto presente. A vida não fica em espera — a ansiedade passa a caber junto, sem ditar o caminho."}]}};
+const LEVEL_DESC = {"1":"Fundamentos da terceira onda","2":"ACT (Terapia de Aceitação e Compromisso)","3":"DBT (Terapia Comportamental Dialética)","4":"FAP (Psicoterapia Analítica Funcional)","5":"CFT e MBCT (compaixão e mindfulness)","6":"Síntese e diferenciação"};
+const MAX_LEVEL = 6;
+let unlocked = {"1":true,"2":false,"3":false,"4":false,"5":false,"6":false};
+let completed = {"1":false,"2":false,"3":false,"4":false,"5":false,"6":false};
+let state = { currentLevel: null, currentQ: 0, score: 0, answered: false, lastPassed: false };
+
+function startLevel(lvl) {
+  if (!LEVELS[lvl] || !unlocked[lvl]) return;
+  state.currentLevel = lvl; state.currentQ = 0; state.score = 0; state.answered = false;
+  document.getElementById('level-select').style.display = 'none';
+  document.getElementById('completion-banner').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('quiz-level-label').textContent = `Nível ${lvl}`;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const level = LEVELS[state.currentLevel];
+  const q = level.questions[state.currentQ];
+  const total = level.questions.length;
+  state.answered = false;
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('question-counter').textContent = `Pergunta ${state.currentQ + 1} de ${total}`;
+  document.getElementById('progress-fill').style.width = `${(state.currentQ / total) * 100}%`;
+  document.getElementById('question-text').textContent = q.q;
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(i, btn);
+    list.appendChild(btn);
+  });
+}
+
+function selectOption(idx, btn) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = LEVELS[state.currentLevel].questions[state.currentQ];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+  const feedbackBox = document.getElementById('feedback-box');
+  if (idx === q.correct) {
+    state.score++;
+    btn.classList.add('correct');
+    feedbackBox.className = 'feedback-box correct';
+    document.getElementById('feedback-label').textContent = '✓ Correto';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('reveal-correct');
+    feedbackBox.className = 'feedback-box wrong';
+    document.getElementById('feedback-label').textContent = '✗ Incorreto';
+  }
+  const normHtml = q.norm ? `<span class="feedback-norm">📌 Base: ${q.norm}</span>` : '';
+  document.getElementById('feedback-text').innerHTML = q.feedback + normHtml;
+  feedbackBox.style.display = 'block';
+  const nextBtn = document.getElementById('next-btn');
+  const isLast = state.currentQ === LEVELS[state.currentLevel].questions.length - 1;
+  nextBtn.textContent = isLast ? 'Ver resultado →' : 'Próxima pergunta →';
+  nextBtn.style.display = 'block';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= LEVELS[state.currentLevel].questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const lvl = state.currentLevel;
+  const total = LEVELS[lvl].questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  const passed = pct >= PASS;
+  state.lastPassed = passed;
+  document.getElementById('result-score').textContent = `${state.score}/${total}`;
+  document.getElementById('result-score-label').textContent = `${pct}% de acerto`;
+  let emoji, title, msg;
+  if (pct === 100) { emoji = '🏆'; title = 'Perfeito!'; msg = 'Gabaritou — distinção entre as abordagens contextuais na ponta da língua.'; }
+  else if (pct >= PASS) { emoji = '🎯'; title = 'Aprovado!'; msg = 'Sólido. Revise os itens que escaparam e siga em frente com confiança.'; }
+  else { emoji = '📖'; title = 'Revisar antes de continuar'; msg = `Abaixo de ${PASS}%. Revise o conteúdo deste nível e tente novamente — é preciso ${PASS}% para desbloquear o próximo.`; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-message').textContent = msg;
+
+  if (passed) {
+    completed[lvl] = true;
+    if (lvl < MAX_LEVEL) unlocked[lvl + 1] = true;
+  }
+  const nextBtn = document.getElementById('next-level-btn');
+  if (lvl >= MAX_LEVEL) {
+    nextBtn.textContent = passed ? 'Módulo concluído ✓' : 'Refazer para concluir';
+    nextBtn.disabled = passed;
+  } else {
+    nextBtn.textContent = 'Próximo nível →';
+    nextBtn.disabled = !passed;
+  }
+  updateLevelCards();
+}
+
+function updateLevelCards() {
+  for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+    const card = document.getElementById('card-' + lvl);
+    const status = document.getElementById('status-' + lvl);
+    card.classList.remove('completed', 'locked');
+    card.onclick = null;
+    if (completed[lvl]) {
+      card.classList.add('completed');
+      status.className = 'level-status done';
+      status.textContent = '✓ Concluído';
+      card.onclick = () => startLevel(lvl);
+    } else if (unlocked[lvl]) {
+      status.className = 'level-status available';
+      status.textContent = 'Disponível';
+      card.onclick = () => startLevel(lvl);
+    } else {
+      card.classList.add('locked');
+      status.className = 'level-status locked-txt';
+      status.textContent = '🔒 Bloqueado';
+    }
+  }
+}
+
+function retryLevel() { startLevel(state.currentLevel); }
+
+function goNextLevel() {
+  const next = state.currentLevel + 1;
+  if (next <= MAX_LEVEL && unlocked[next]) startLevel(next);
+  else backToMenu();
+}
+
+function backToMenu() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('level-select').style.display = 'block';
+  updateLevelCards();
+  const allDone = Object.keys(completed).every(k => completed[k]);
+  document.getElementById('completion-banner').style.display = allDone ? 'block' : 'none';
+}
+
+function aplicarAcesso() {
+  if (MODO === "demo" && !GRATIS_NA_DEMO) {
+    document.getElementById('level-select').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('paywall').style.display = 'block';
+    var btn = document.getElementById('btn-venda');
+    if (LINK_VENDA && LINK_VENDA !== "#") {
+      btn.setAttribute('href', LINK_VENDA);
+    } else {
+      btn.style.opacity = '.55';
+      btn.style.cursor = 'not-allowed';
+      btn.onclick = function (e) { e.preventDefault(); };
+      document.getElementById('aviso-link').style.display = 'block';
+    }
+  }
+}
+aplicarAcesso();
+</script>
+<footer style="width:100%; max-width:720px; text-align:center; margin-top:40px; padding-top:18px; border-top:1px solid var(--border); font-size:12px; color:var(--text-dimmer); line-height:1.6;">
+  Claudio Marinho de Albuquerque · CRP-02/20303
+</footer>
+</body>
+</html>
