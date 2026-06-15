@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Behaviorismo — de Pavlov à Análise Aplicada do Comportamento</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117; --surface: #181c27; --surface2: #1f2535; --border: #2a3045;
+    --accent: #4f8ef7; --accent2: #7c5cbf; --success: #3ecf8e; --error: #f75f5f;
+    --warning: #f7b955; --text: #e8eaf0; --text-dim: #8892a4; --text-dimmer: #4a5568;
+    --radius: 14px; --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 400; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 60px; }
+  .module-header { width: 100%; max-width: 720px; margin-bottom: 32px; text-align: center; }
+  .module-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); background: rgba(79,142,247,.12); border: 1px solid rgba(79,142,247,.25); border-radius: 20px; padding: 4px 14px; margin-bottom: 14px; }
+  .module-title { font-family: 'DM Serif Display', serif; font-size: clamp(28px, 6vw, 42px); line-height: 1.15; color: var(--text); margin-bottom: 8px; }
+  .module-title em { font-style: italic; color: var(--accent); }
+  .module-subtitle { font-size: 15px; color: var(--text-dim); font-weight: 300; }
+  #level-select { width: 100%; max-width: 720px; }
+  .levels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+  .level-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px 14px; cursor: pointer; transition: all .2s ease; text-align: center; position: relative; overflow: hidden; }
+  .level-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
+  .level-card.l1::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l2::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l3::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l4::before { background: linear-gradient(135deg, rgba(247,185,85,.08), transparent); }
+  .level-card.l5::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l6::before { background: linear-gradient(135deg, rgba(62,207,142,.08), transparent); }
+  .level-card:hover:not(.locked)::before { opacity: 1; }
+  .level-card:hover:not(.locked) { border-color: rgba(79,142,247,.4); transform: translateY(-2px); }
+  .level-card.locked { opacity: .4; cursor: not-allowed; }
+  .level-card.completed { border-color: var(--success); }
+  .level-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+  .level-name { font-family: 'DM Serif Display', serif; font-size: 15px; margin-bottom: 3px; }
+  .level-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+  .level-status { margin-top: 8px; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .level-status.done { color: var(--success); }
+  .level-status.locked-txt { color: var(--text-dimmer); }
+  .level-status.available { color: var(--accent); }
+  #quiz-screen { width: 100%; max-width: 720px; display: none; }
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .back-btn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all .2s; }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-level-badge { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 6px; width: 100%; margin-bottom: 28px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s ease; }
+  .question-counter { font-size: 12px; color: var(--text-dimmer); margin-bottom: 10px; text-align: right; }
+  .question-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 28px 24px; margin-bottom: 16px; }
+  .question-text { font-family: 'DM Serif Display', serif; font-size: clamp(16px, 3.5vw, 21px); line-height: 1.4; color: var(--text); }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px 18px; text-align: left; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; transition: all .18s ease; display: flex; align-items: flex-start; gap: 12px; line-height: 1.45; }
+  .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; min-width: 24px; border-radius: 6px; background: var(--surface2); font-size: 12px; font-weight: 600; color: var(--text-dim); transition: all .18s; }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,142,247,.06); }
+  .option-btn:hover:not(:disabled) .option-letter { background: var(--accent); color: #fff; }
+  .option-btn.correct { border-color: var(--success); background: rgba(62,207,142,.08); }
+  .option-btn.correct .option-letter { background: var(--success); color: #fff; }
+  .option-btn.wrong { border-color: var(--error); background: rgba(247,95,95,.08); }
+  .option-btn.wrong .option-letter { background: var(--error); color: #fff; }
+  .option-btn.reveal-correct { border-color: var(--success); background: rgba(62,207,142,.05); opacity: .7; }
+  .option-btn:disabled { cursor: default; }
+  .feedback-box { border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 16px; font-size: 14px; line-height: 1.6; display: none; animation: slideUp .25s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct { background: rgba(62,207,142,.1); border: 1px solid rgba(62,207,142,.3); color: #a8f0cf; }
+  .feedback-box.wrong { background: rgba(247,95,95,.1); border: 1px solid rgba(247,95,95,.3); color: #ffa8a8; }
+  .feedback-label { font-weight: 600; font-size: 13px; letter-spacing: .04em; margin-bottom: 5px; text-transform: uppercase; }
+  .feedback-norm { display: block; margin-top: 8px; font-size: 12px; color: var(--text-dim); font-style: italic; }
+  .next-btn { width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: var(--radius-sm); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; padding: 15px; cursor: pointer; transition: opacity .2s, transform .2s; display: none; }
+  .next-btn:hover { opacity: .9; transform: translateY(-1px); }
+  #result-screen { width: 100%; max-width: 720px; display: none; text-align: center; }
+  .result-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 40px 28px; }
+  .result-emoji { font-size: 52px; margin-bottom: 16px; display: block; }
+  .result-title { font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 8px; }
+  .result-score { font-size: 48px; font-weight: 600; color: var(--accent); margin: 16px 0 4px; }
+  .result-score-label { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; }
+  .result-message { font-size: 15px; color: var(--text-dim); line-height: 1.6; margin-bottom: 28px; max-width: 460px; margin-left: auto; margin-right: auto; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-outline { background: none; border: 1.5px solid var(--border); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; transition: all .2s; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+  #completion-banner { width: 100%; max-width: 720px; display: none; background: linear-gradient(135deg, rgba(62,207,142,.12), rgba(79,142,247,.08)); border: 1.5px solid rgba(62,207,142,.3); border-radius: var(--radius); padding: 24px; text-align: center; margin-top: 20px; }
+  #completion-banner h3 { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; color: var(--success); }
+  #completion-banner p { font-size: 14px; color: var(--text-dim); }
+  @media (max-width: 520px) { .levels-grid { grid-template-columns: repeat(2, 1fr); } .question-card { padding: 20px 16px; } .option-btn { padding: 12px 14px; font-size: 13px; } }
+</style>
+</head>
+<body>
+
+<header class="module-header">
+  <div class="module-tag">Módulo 03 · Fundamentos Históricos</div>
+  <h1 class="module-title">Behavior<em>ismo</em></h1>
+  <p class="module-subtitle">De Pavlov à análise aplicada do comportamento · 60 questões · 6 níveis</p>
+</header>
+
+<div id="level-select">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div class="levels-grid">
+    <div class="level-card l1" id="card-1" onclick="startLevel(1)">
+      <span class="level-icon">🧭</span>
+      <div class="level-name">Nível 1</div>
+      <div class="level-desc">Condicionamento clássico e fundadores</div>
+      <div class="level-status available" id="status-1">Disponível</div>
+    </div>
+    <div class="level-card l2 locked" id="card-2">
+      <span class="level-icon">🧠</span>
+      <div class="level-name">Nível 2</div>
+      <div class="level-desc">Operante: reforço e punição</div>
+      <div class="level-status locked-txt" id="status-2">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l3 locked" id="card-3">
+      <span class="level-icon">🌧️</span>
+      <div class="level-name">Nível 3</div>
+      <div class="level-desc">Esquemas, modelagem e estímulos</div>
+      <div class="level-status locked-txt" id="status-3">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l4 locked" id="card-4">
+      <span class="level-icon">⚡</span>
+      <div class="level-name">Nível 4</div>
+      <div class="level-desc">Bandura e neobehaviorismo</div>
+      <div class="level-status locked-txt" id="status-4">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l5 locked" id="card-5">
+      <span class="level-icon">🌀</span>
+      <div class="level-name">Nível 5</div>
+      <div class="level-desc">Análise aplicada do comportamento</div>
+      <div class="level-status locked-txt" id="status-5">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l6 locked" id="card-6">
+      <span class="level-icon">🧩</span>
+      <div class="level-name">Nível 6</div>
+      <div class="level-desc">Casos complexos e integração</div>
+      <div class="level-status locked-txt" id="status-6">🔒 Bloqueado</div>
+    </div>
+  </div>
+
+  <div id="completion-banner">
+    <h3>🎓 Módulo Concluído!</h3>
+    <p>Você percorreu os 6 níveis do Behaviorismo — do condicionamento clássico de Pavlov à análise aplicada do comportamento, passando por Skinner, Bandura e os neobehavioristas.</p>
+  </div>
+</div>
+
+<div id="paywall" style="display:none; width:100%; max-width:720px; text-align:center;">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div style="background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:36px 26px;">
+    <div style="font-size:42px; margin-bottom:10px;">🔒</div>
+    <h2 style="font-family:'DM Serif Display',serif; font-size:25px; margin-bottom:6px; color:var(--text);">Behaviorismo · Premium</h2>
+    <p style="font-size:13px; color:var(--accent); font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-bottom:22px;">6 níveis · 60 questões com feedback explicativo</p>
+    <ul style="list-style:none; max-width:430px; margin:0 auto 28px; text-align:left;"><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 1 — Condicionamento clássico e fundadores</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 2 — Condicionamento operante: reforço e punição</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 3 — Esquemas, modelagem e controle de estímulos</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 4 — Bandura, neobehaviorismo e distinções</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 5 — Análise aplicada do comportamento</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 6 — Casos complexos e integração</li></ul>
+    <p style="font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:12px;">— Questão de amostra —</p>
+    <div style="background:var(--surface2); border:1.5px solid var(--border); border-radius:var(--radius); padding:18px 16px; max-width:560px; margin:0 auto 24px; text-align:left;">
+      <p style="font-family:'DM Serif Display',serif; font-size:16px; line-height:1.45; margin-bottom:14px;">A diferença essencial entre reforço negativo e punição é que:</p>
+      <div style="border:1.5px solid var(--success); background:rgba(62,207,142,.08); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--success);color:#fff;">A</span><span>O reforço negativo aumenta o comportamento; a punição o reduz</span></div>
+      <div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">B</span><span>Ambos reduzem o comportamento, diferindo apenas no tipo de estímulo</span></div>
+      <div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">C</span><span>O reforço negativo apresenta um aversivo; a punição o retira do ambiente</span></div>
+      <div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">D</span><span>Ambos aumentam o comportamento, diferindo apenas quanto à intensidade</span></div>
+      <div style="background:rgba(62,207,142,.1); border:1px solid rgba(62,207,142,.3); border-radius:var(--radius-sm); padding:13px 14px; margin-top:10px; font-size:13px; line-height:1.55; color:#a8f0cf;"><strong style="display:block; font-size:11px; letter-spacing:.05em; text-transform:uppercase; margin-bottom:4px;">✓ Feedback explicativo</strong>É a confusão mais clássica da área. O critério decisivo é o efeito sobre a resposta: reforço (positivo ou negativo) sempre a fortalece; punição (positiva ou negativa) sempre a enfraquece. “Negativo” e “positivo” dizem respeito a retirar ou apresentar — não a punir.<br><span style="opacity:.8; font-size:12px;">📌 Base: Skinner, Ciência e Comportamento Humano (1953)</span></div>
+    </div>
+    <p style="font-size:14.5px; color:var(--text-dim); line-height:1.65; max-width:470px; margin:0 auto 22px;">Cada questão segue esse padrão de feedback. O módulo de <strong style="color:var(--text);">TCC</strong> está grátis para você experimentar — este e os demais fazem parte da versão completa, com acesso vitalício e atualizações inclusas.</p>
+    <a id="btn-venda" class="btn-primary" style="display:inline-block; text-decoration:none;" href="#">Liberar acesso completo →</a>
+    <p style="font-size:12px; color:var(--text-dim); margin-top:12px;">Garantia de 7 dias · reembolso integral</p>
+    <p id="aviso-link" style="display:none; font-size:12px; color:var(--text-dimmer); margin-top:14px;">(configure o link de venda em <code>LINK_VENDA</code>)</p>
+  </div>
+</div>
+
+<div id="quiz-screen">
+  <div class="quiz-top">
+    <button class="back-btn" onclick="backToMenu()">← Voltar</button>
+    <span class="quiz-level-badge" id="quiz-level-label">Nível 1</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="question-counter" id="question-counter">Pergunta 1 de 10</div>
+  <div class="question-card">
+    <p class="question-text" id="question-text"></p>
+  </div>
+  <div class="options-list" id="options-list"></div>
+  <div class="feedback-box" id="feedback-box">
+    <div class="feedback-label" id="feedback-label"></div>
+    <div id="feedback-text"></div>
+  </div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima pergunta →</button>
+</div>
+
+<div id="result-screen">
+  <div class="result-card">
+    <span class="result-emoji" id="result-emoji"></span>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-score-label" id="result-score-label"></div>
+    <p class="result-message" id="result-message"></p>
+    <div class="result-actions">
+      <button class="btn-outline" onclick="retryLevel()">Tentar novamente</button>
+      <button class="btn-primary" id="next-level-btn" onclick="goNextLevel()">Próximo nível →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASS = 80;
+
+/* ===== CONTROLE DE ACESSO (freemium) =====================================
+   MODO = "demo"     -> versão PÚBLICA: módulo pago mostra só o convite de compra.
+   MODO = "completo" -> cópia da ÁREA DE MEMBROS (Kiwify): libera tudo.
+   Ao subir este arquivo na área de membros, troque MODO para "completo".   */
+const MODO = "completo";
+const GRATIS_NA_DEMO = false;   // true só no TCC (isca grátis)
+const LINK_VENDA = "https://pay.kiwify.com.br/Q4aZkkY";             // <- cole aqui o link de vendas da Kiwify
+/* ========================================================================= */
+const LEVELS = {"1": {"label": "Nível 1 — Condicionamento clássico e fundadores", "questions": [{"q": "No condicionamento clássico de Pavlov, o estímulo incondicionado (EI) é definido como:", "correct": 2, "norm": "Pavlov, Reflexos Condicionados (1927)", "opts": ["O estímulo neutro que, após pareamento, passa a eliciar a resposta", "A resposta automática e reflexa que o organismo emite diante do alimento", "O estímulo que elicia uma resposta de forma reflexa, sem aprendizagem prévia", "O sinal sonoro neutro que antecede a apresentação do alimento ao animal de teste"], "feedback": "O estímulo incondicionado (a comida, no experimento de Pavlov) produz uma resposta reflexa e inata — a salivação — sem qualquer aprendizagem. É o pareamento dele com um estímulo neutro que confere a este último a capacidade de eliciar a mesma resposta."}, {"q": "No experimento clássico de Pavlov, a salivação do cão diante do som da campainha é:", "correct": 0, "norm": "Pavlov, Reflexos Condicionados (1927)", "opts": ["A resposta condicionada (RC), aprendida pelo pareamento", "A resposta incondicionada (RI), de natureza reflexa e inata", "O estímulo condicionado (EC) que precede o alimento", "O estímulo incondicionado (EI) que elicia a salivação"], "feedback": "Antes do condicionamento, o som era neutro. Depois de pareado repetidamente ao alimento, passa a eliciar salivação — agora uma resposta condicionada (RC), pois resulta de aprendizagem. A salivação ao próprio alimento, essa sim, é a resposta incondicionada."}, {"q": "A extinção, no condicionamento clássico, ocorre quando:", "correct": 3, "norm": "Pavlov, Reflexos Condicionados (1927)", "opts": ["O estímulo condicionado passa a ser pareado a um novo estímulo incondicionado diferente", "A resposta condicionada reaparece sozinha após um intervalo de descanso prolongado", "O organismo passa a responder também a outros estímulos semelhantes ao original", "O estímulo condicionado é apresentado várias vezes seguidas sem o incondicionado"], "feedback": "Na extinção, o estímulo condicionado (o som) é apresentado seguidamente sem o incondicionado (a comida), e a resposta condicionada enfraquece até desaparecer. O reaparecimento após descanso descreve a recuperação espontânea — fenômeno distinto."}, {"q": "A generalização de estímulos caracteriza-se por:", "correct": 1, "norm": "Pavlov, Reflexos Condicionados (1927)", "opts": ["Responder apenas ao estímulo condicionado original treinado, e a nenhum outro além dele", "Emitir a resposta condicionada também diante de estímulos semelhantes ao original", "Deixar de responder ao estímulo condicionado após apresentações repetidas", "Substituir o estímulo incondicionado por outro de mesma intensidade"], "feedback": "Na generalização, estímulos parecidos com o condicionado original também passam a eliciar a resposta — um cão condicionado a um tom de 1000 Hz salivará, em menor grau, a tons próximos. O processo oposto, responder só ao estímulo treinado, é a discriminação."}, {"q": "No caso do “Pequeno Albert”, conduzido por Watson e Rayner, demonstrou-se:", "correct": 2, "norm": "Watson & Rayner, Conditioned Emotional Reactions (1920)", "opts": ["A extinção espontânea de um medo previamente instalado na criança", "A transmissão hereditária de respostas emocionais de medo entre gerações", "O condicionamento de uma resposta emocional de medo a um rato branco", "A superação de fobias pela exposição gradual ao estímulo temido"], "feedback": "Watson e Rayner parearam um rato branco (neutro) a um ruído alto e assustador (incondicionado), até que a criança passasse a temer o rato. O estudo demonstrou que emoções podem ser condicionadas — mas tornou-se também um marco da discussão ética em pesquisa."}, {"q": "A célebre frase de Watson sobre “uma dúzia de bebês saudáveis” que ele transformaria em qualquer especialista expressa:", "correct": 0, "norm": "Watson, Behaviorismo (1924)", "opts": ["Um ambientalismo radical, que atribui o desenvolvimento à experiência, não à herança", "Uma defesa enfática do papel amplamente predominante da herança genética no comportamento humano", "A tese de que cada criança nasce com vocações inatas a serem reveladas", "A ideia de que o temperamento infantil determina a profissão adulta"], "feedback": "Watson levava o ambientalismo ao extremo: dado o controle do ambiente, ele moldaria qualquer bebê em qualquer profissional. A própria frase prossegue admitindo que exagerava — mas ela sintetiza a recusa behaviorista ao inatismo."}, {"q": "Para Watson, o objeto de estudo legítimo da psicologia deveria ser:", "correct": 3, "norm": "Watson, A Psicologia como o Behaviorista a Vê (1913)", "opts": ["Os processos conscientes acessados pelo método da introspecção treinada", "As estruturas profundas do inconsciente reveladas na associação livre", "Os conteúdos mentais subjetivos relatados em primeira pessoa pelo próprio participante da pesquisa", "O comportamento observável, previsível e passível de mensuração objetiva"], "feedback": "No manifesto behaviorista de 1913, Watson rompe com a psicologia da consciência: a ciência psicológica deveria estudar apenas o comportamento observável, abandonando a introspecção. O objetivo declarado era prever e controlar o comportamento."}, {"q": "O condicionamento de ordem superior (ou de segunda ordem) ocorre quando:", "correct": 1, "norm": "Pavlov, Reflexos Condicionados (1927)", "opts": ["Dois estímulos incondicionados distintos são apresentados de forma exatamente simultânea ao organismo", "Um estímulo condicionado já estabelecido serve para condicionar um novo estímulo neutro", "A resposta condicionada se intensifica a cada novo pareamento com o incondicionado", "Um estímulo neutro qualquer é pareado diretamente ao estímulo incondicionado original"], "feedback": "No condicionamento de segunda ordem, um EC já estabelecido (o som que elicia salivação) passa a funcionar como “base”: pareando-o a um novo neutro (uma luz), a luz também passa a eliciar a resposta — sem nunca ter sido pareada à comida."}, {"q": "A recuperação espontânea, descrita por Pavlov, refere-se:", "correct": 2, "norm": "Pavlov, Reflexos Condicionados (1927)", "opts": ["À reaquisição muito mais rápida de uma resposta que havia sido completamente extinta antes", "À resposta a estímulos novos parecidos com o estímulo original", "Ao reaparecimento da resposta condicionada após um descanso que se segue à extinção", "À eliminação definitiva da resposta condicionada por meio da extinção"], "feedback": "Após uma resposta ser extinta, um período de descanso pode fazê-la reaparecer ao se apresentar de novo o EC — sinal de que a extinção não apaga a aprendizagem, apenas a inibe. O fenômeno mostra que extinção e esquecimento não são a mesma coisa."}, {"q": "Em síntese, condicionamento clássico e condicionamento operante diferem fundamentalmente porque, no clássico:", "correct": 0, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["O comportamento é eliciado por um estímulo que o antecede, de forma involuntária", "O comportamento é emitido e selecionado por suas próprias consequências", "A aprendizagem depende sempre da observação de um modelo social", "A resposta é voluntária e fica controlada por reforços que são apresentados logo depois dela"], "feedback": "No condicionamento clássico (respondente), o comportamento é eliciado por um estímulo que o antecede — é involuntário e reflexo. No operante, o comportamento é emitido e fica sob controle de suas consequências. Confundir os dois é o erro mais comum da área."}]}, "2": {"label": "Nível 2 — Condicionamento operante: reforço e punição", "questions": [{"q": "No condicionamento operante de Skinner, o reforço é definido funcionalmente como:", "correct": 2, "norm": "Skinner, O Comportamento dos Organismos (1938)", "opts": ["Qualquer estímulo subjetivamente agradável apresentado logo após uma resposta ter sido emitida", "A recompensa planejada pelo experimentador para motivar o organismo", "Toda consequência que eleva a probabilidade futura da resposta que a produziu", "O estímulo que antecede a resposta e sinaliza a sua disponibilidade"], "feedback": "A definição é funcional, não baseada em “ser agradável”: reforço é toda consequência que aumenta a frequência futura do comportamento que o produziu. Algo só é reforçador se, de fato, fortalece a resposta — o efeito define o conceito, não a aparência."}, {"q": "O reforço negativo caracteriza-se por:", "correct": 1, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["Apresentar um estímulo aversivo para reduzir a frequência de uma resposta", "Retirar um estímulo aversivo, o que aumenta a frequência da resposta", "Apresentar um estímulo agradável para aumentar a frequência da resposta", "Remover um estímulo agradável para reduzir a frequência da resposta"], "feedback": "Reforço — negativo ou positivo — sempre aumenta o comportamento. No negativo, esse aumento decorre da retirada de algo aversivo: tomar um analgésico que cessa a dor reforça negativamente o ato de tomá-lo. “Negativo” indica subtração, não punição."}, {"q": "A punição positiva ocorre quando:", "correct": 3, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["Um estímulo agradável é retirado, reduzindo a resposta subsequente", "Um estímulo aversivo é retirado, aumentando a resposta subsequente", "Um estímulo agradável é apresentado, aumentando a resposta subsequente", "Um estímulo aversivo é apresentado, reduzindo a resposta subsequente"], "feedback": "Punição sempre reduz o comportamento. Na positiva, essa redução decorre da apresentação de algo aversivo após a resposta — uma repreensão que diminui a conduta. “Positivo” indica acréscimo de estímulo; “punição” indica o efeito de enfraquecer a resposta."}, {"q": "A diferença essencial entre reforço negativo e punição é que:", "correct": 0, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["O reforço negativo aumenta o comportamento; a punição o reduz", "Ambos reduzem o comportamento, diferindo apenas no tipo de estímulo", "O reforço negativo apresenta um aversivo; a punição o retira do ambiente", "Ambos aumentam o comportamento, diferindo apenas quanto à intensidade"], "feedback": "É a confusão mais clássica da área. O critério decisivo é o efeito sobre a resposta: reforço (positivo ou negativo) sempre a fortalece; punição (positiva ou negativa) sempre a enfraquece. “Negativo” e “positivo” dizem respeito a retirar ou apresentar — não a punir."}, {"q": "Na punição negativa, o que ocorre é:", "correct": 1, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["A apresentação de um estímulo aversivo após o comportamento-alvo", "A retirada de um estímulo reforçador, reduzindo o comportamento", "A retirada de um estímulo aversivo, aumentando o comportamento", "A apresentação de um estímulo reforçador, aumentando o comportamento"], "feedback": "Na punição negativa, retira-se algo reforçador para reduzir a conduta — tirar o videogame de um adolescente após uma transgressão. O “tempo de pausa” (time-out) é o exemplo clínico clássico: suspende-se o acesso ao reforço por um período."}, {"q": "O comportamento operante distingue-se do respondente porque o operante é:", "correct": 2, "norm": "Skinner, O Comportamento dos Organismos (1938)", "opts": ["Eliciado de forma reflexa por um estímulo que o antecede no tempo", "Restrito às respostas glandulares e às reações da musculatura lisa", "Emitido pelo próprio organismo e controlado pelas consequências que o seguem", "Inteiramente independente do ambiente externo e determinado apenas por estados mentais internos"], "feedback": "O operante é “emitido” (e não eliciado) e age sobre o ambiente, ficando sob controle de suas consequências. O respondente é eliciado por um estímulo antecedente. Skinner reservou o operante ao núcleo de sua ciência do comportamento."}, {"q": "Reforçadores primários e secundários distinguem-se porque os primários:", "correct": 0, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["Têm valor reforçador natural ligado à sobrevivência, dispensando aprendizagem prévia", "Adquirem o seu valor reforçador apenas por associação prévia com outros reforçadores já existentes", "Dependem sempre de instrução verbal explícita para funcionarem como tais", "Funcionam exclusivamente em seres humanos adultos já socializados"], "feedback": "Reforçadores primários (comida, água, calor) têm valor biológico direto. Os secundários (dinheiro, elogios, fichas) tornam-se reforçadores por associação com os primários ou com outros já estabelecidos. O dinheiro é o exemplo máximo de reforçador secundário generalizado."}, {"q": "A esquiva (avoidance) distingue-se da fuga (escape) porque, na esquiva, o organismo:", "correct": 3, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["Permanece exposto ao estímulo aversivo até que ele cesse por si mesmo", "Emite a resposta somente depois que o estímulo aversivo já está presente", "Responde a um reforçador positivo apresentado após o comportamento-alvo", "Responde a um sinal de aviso e evita o aversivo antes que ele ocorra"], "feedback": "Na fuga, o organismo só responde quando o aversivo já está presente, interrompendo-o. Na esquiva, um sinal antecipa o aversivo e a resposta o previne — o aversivo nem chega a ocorrer. Ambas envolvem reforço negativo, mas a esquiva é antecipatória."}, {"q": "Por que Skinner considerava a punição uma estratégia de controle problemática?", "correct": 2, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["Porque ela elimina o comportamento de forma permanente e irreversível", "Porque ela acabaria por fortalecer o comportamento punido, em vez de enfraquecê-lo como se espera", "Porque suprime a resposta sem extingui-la e gera efeitos colaterais como fuga e agressão", "Porque seus efeitos só aparecem após semanas de aplicação consistente"], "feedback": "Para Skinner, a punição não fortalece comportamentos alternativos: apenas suprime temporariamente a resposta, que tende a retornar, e produz subprodutos indesejáveis — medo, fuga, esquiva e contra-agressão. Ele preferia o reforço de comportamentos incompatíveis."}, {"q": "O conceito de operação estabelecedora (ou operação motivadora) refere-se a:", "correct": 0, "norm": "Michael, Motivating Operations (1993); Skinner (1957)", "opts": ["Condições que alteram momentaneamente o valor reforçador de um estímulo", "O estímulo discriminativo que sinaliza a disponibilidade do reforço", "A consequência que se segue imediatamente à emissão de uma resposta", "O esquema segundo o qual os reforços são distribuídos ao longo do tempo"], "feedback": "A privação de água, por exemplo, eleva momentaneamente o valor reforçador da água e a frequência de comportamentos que a produzem. A operação motivadora altera o valor do reforçador — diferente do estímulo discriminativo, que apenas sinaliza sua disponibilidade."}]}, "3": {"label": "Nível 3 — Esquemas, modelagem e controle de estímulos", "questions": [{"q": "No esquema de razão fixa (FR), o reforço é liberado:", "correct": 2, "norm": "Ferster & Skinner, Schedules of Reinforcement (1957)", "opts": ["Após um intervalo de tempo fixo desde o último reforço obtido", "Após um número variável e imprevisível de respostas emitidas", "Após um número fixo de respostas emitidas pelo organismo no período", "Após o primeiro comportamento que for emitido depois de decorrido um tempo variável"], "feedback": "Na razão fixa, conta-se um número fixo de respostas para cada reforço (FR-10: reforço a cada 10 respostas). O padrão típico é uma alta taxa de respostas com pausa pós-reforço. A cartela de fidelidade “a cada 10 cafés, 1 grátis” é um FR cotidiano."}, {"q": "O esquema de intervalo variável (VI) caracteristicamente produz:", "correct": 0, "norm": "Ferster & Skinner, Schedules of Reinforcement (1957)", "opts": ["Uma taxa de respostas estável e moderada, muito resistente à extinção", "Uma taxa altíssima de respostas, seguida de longas pausas logo após cada reforço obtido", "Respostas concentradas imediatamente antes do momento do reforço", "Respostas raras, emitidas apenas logo depois de cada reforço obtido"], "feedback": "No intervalo variável, o reforço fica disponível após intervalos imprevisíveis, gerando respostas constantes e moderadas e altíssima resistência à extinção — o organismo nunca sabe quando “vale a pena”. Verificar o celular por novas mensagens segue esse padrão."}, {"q": "A altíssima resistência à extinção observada nos jogos de azar deve-se sobretudo ao esquema de:", "correct": 3, "norm": "Ferster & Skinner, Schedules of Reinforcement (1957)", "opts": ["Intervalo fixo, com reforço previsível a cada período determinado", "Reforço contínuo, em que toda resposta é seguida de reforço", "Razão fixa, com reforço após número constante de respostas", "Razão variável, com reforço após número imprevisível de respostas"], "feedback": "A máquina caça-níquel é o exemplo canônico de razão variável (VR): o reforço vem após um número imprevisível de respostas, gerando taxa altíssima e enorme resistência à extinção. Não saber quando virá a próxima vitória é o que sustenta a jogatina."}, {"q": "A modelagem (shaping) consiste em:", "correct": 1, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["Apresentar ao organismo um modelo cujo comportamento deve ser imitado", "Reforçar aproximações sucessivas em direção a um comportamento-alvo", "Reforçar apenas o comportamento final, completo, quando ele surge", "Aplicar punição às respostas que se afastam do comportamento desejado"], "feedback": "Na modelagem, reforçam-se passos progressivamente mais próximos do alvo, em vez de esperar o comportamento completo surgir do nada. É como ensinar um animal a apertar uma alavanca reforçando, primeiro, qualquer aproximação dela. Não confundir com modelação/imitação, de Bandura."}, {"q": "O estímulo discriminativo (SD) é aquele que:", "correct": 0, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["Sinaliza que a resposta será reforçada, aumentando sua probabilidade", "Elicia de forma reflexa e involuntária a resposta do organismo", "Funciona como consequência reforçadora após a emissão da resposta", "Altera momentaneamente o valor reforçador de um determinado estímulo"], "feedback": "O estímulo discriminativo sinaliza que, em sua presença, a resposta tende a ser reforçada — como o sinal verde que indica que avançar “compensa”. Ele controla a resposta por antecedência, mas não a elicia (isso é respondente) nem a reforça (isso é consequência)."}, {"q": "O encadeamento (chaining) de comportamentos baseia-se na ideia de que:", "correct": 2, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["Cada resposta da sequência é eliciada de forma reflexa pela anterior", "Toda a sequência é aprendida de uma só vez, por insight súbito", "Cada resposta produz um estímulo que sinaliza e reforça a resposta seguinte da cadeia", "A sequência inteira se mantém apenas com reforço contínuo aplicado a cada um dos seus elos"], "feedback": "Numa cadeia comportamental, cada elo produz um estímulo que é, ao mesmo tempo, reforçador condicionado do passo anterior e discriminativo para o seguinte. Assim sequências longas (como amarrar os sapatos) se sustentam com reforço apenas no final."}, {"q": "A discriminação de estímulos, processo oposto à generalização, ocorre quando o organismo:", "correct": 1, "norm": "Skinner, Ciência e Comportamento Humano (1953)", "opts": ["Passa a responder de modo indiscriminado a uma ampla faixa de estímulos parecidos entre si", "Aprende a responder a um estímulo específico, e não a outros parecidos com ele", "Deixa de responder por completo ao estímulo originalmente treinado", "Tem o valor do reforçador alterado por uma operação motivadora"], "feedback": "Na discriminação, o reforço diferencial faz o organismo responder a um estímulo específico (SD) e não a outros parecidos — distinguir o sinal certo do ruído. É o que permite a um cão obedecer ao próprio nome e não a palavras semelhantes."}, {"q": "A esquiva-discriminada (sinalizada) ilustra um caso em que:", "correct": 3, "norm": "Sidman, Avoidance Behavior (1953)", "opts": ["A resposta passa a ser reforçada positivamente com a apresentação imediata de comida ao organismo", "O organismo apenas foge do aversivo depois que ele já se instalou", "O reforço ocorre em intervalos fixos, independentemente da resposta", "Um sinal antecede o aversivo e a resposta correta consegue preveni-lo"], "feedback": "Na esquiva sinalizada, um estímulo de aviso precede o choque; respondendo ao sinal, o organismo evita o aversivo. A redução da ansiedade ao realizar o comportamento de esquiva reforça-o negativamente — modelo experimental clássico para entender padrões de evitação."}, {"q": "O fenômeno de “contraste comportamental” descreve a situação em que:", "correct": 0, "norm": "Reynolds, Behavioral Contrast (1961)", "opts": ["A redução do reforço em um contexto aumenta a resposta em outro contexto inalterado", "Dois esquemas de reforço perfeitamente idênticos acabam por produzir taxas de resposta opostas entre si", "O reforço contínuo gera mais respostas do que qualquer esquema intermitente", "A punição de uma resposta aumenta diretamente a frequência dessa mesma resposta"], "feedback": "No contraste comportamental, alterar o reforço em um componente de um esquema múltiplo afeta a resposta no outro: piorar as condições numa situação pode elevar a taxa de respostas na outra, que permaneceu igual. Mostra que o comportamento é sensível ao contexto relativo, não absoluto."}, {"q": "A “lei da igualação” (matching law), de Herrnstein, afirma que, em esquemas concorrentes, a taxa relativa de respostas:", "correct": 2, "norm": "Herrnstein, On the Law of Effect (1970)", "opts": ["Independe da distribuição dos reforços entre as alternativas disponíveis", "Concentra-se sempre na alternativa que oferecer o maior reforço isolado", "Iguala-se à taxa relativa dos reforços obtidos em cada uma das alternativas", "Distribui-se sempre de modo perfeitamente igual entre todas as alternativas que estão disponíveis"], "feedback": "A lei da igualação descreve que o organismo distribui suas respostas entre alternativas na proporção dos reforços que cada uma fornece. É uma das formulações quantitativas mais influentes da análise do comportamento, com aplicações em escolha e autocontrole."}]}, "4": {"label": "Nível 4 — Bandura, neobehaviorismo e distinções", "questions": [{"q": "O experimento do “boneco João-Bobo” (Bobo doll), de Bandura, demonstrou que:", "correct": 1, "norm": "Bandura, Ross & Ross, Transmission of Aggression (1961)", "opts": ["A agressão infantil seria determinada exclusivamente pelo reforço direto que a própria criança recebe", "Crianças aprendem comportamentos agressivos ao observar um modelo, mesmo sem reforço direto", "A observação de modelos não influencia o comportamento agressivo das crianças", "A punição do modelo elimina toda tendência imitativa na criança observadora"], "feedback": "Crianças que viram um adulto agredir o boneco reproduziram a agressão, mesmo sem terem sido reforçadas para isso. O estudo abalou o behaviorismo radical ao mostrar que a aprendizagem pode ocorrer por observação — abrindo caminho à teoria sociocognitiva."}, {"q": "Na teoria da aprendizagem social de Bandura, os quatro processos da aprendizagem observacional são:", "correct": 3, "norm": "Bandura, Teoria da Aprendizagem Social (1977)", "opts": ["Aquisição, retenção, generalização e discriminação do comportamento", "Sensação, percepção, memória de trabalho e recuperação mnemônica", "Antecedente, comportamento, consequência e operação motivadora", "Atenção, retenção, reprodução motora e motivação"], "feedback": "Bandura descreve quatro subprocessos: atenção ao modelo, retenção do que foi observado, reprodução motora do comportamento e motivação para executá-lo. A presença de reforço afeta sobretudo a motivação — por isso aprender e executar são coisas distintas."}, {"q": "O conceito de “reforço vicário”, em Bandura, refere-se a:", "correct": 0, "norm": "Bandura, Teoria da Aprendizagem Social (1977)", "opts": ["Alterar a probabilidade de um comportamento ao se observar as consequências que recaem sobre outro", "Reforçar de forma direta e imediata o próprio observador toda vez que ele imita o comportamento do modelo", "Aplicar reforço contínuo ao modelo para que o observador o imite", "Substituir o reforço externo por um reforçador de origem biológica"], "feedback": "No reforço vicário, ver outra pessoa ser premiada (ou punida) por um comportamento altera a probabilidade de o observador emiti-lo — sem que ele próprio tenha sido reforçado. É um mecanismo central da aprendizagem social, ausente do modelo operante puro."}, {"q": "A distinção conceitual entre modelagem (shaping) e modelação (modeling) é que:", "correct": 2, "norm": "Skinner (1953); Bandura (1977)", "opts": ["Ambas designam o mesmo processo de imitação de um modelo social", "A modelagem dependeria da observação de um modelo; e a modelação, do reforço diferencial de respostas", "A modelagem reforça aproximações sucessivas; já a modelação é aprender pela observação de um modelo", "A modelagem é própria de Bandura; a modelação, de Skinner"], "feedback": "Apesar dos nomes parecidos em português, são processos distintos: modelagem (shaping, de Skinner) reforça aproximações progressivas ao alvo; modelação (modeling, de Bandura) é a aprendizagem por observação de um modelo. Confundi-las é deslize frequente em prova."}, {"q": "A noção de “autoeficácia”, central na obra madura de Bandura, refere-se:", "correct": 0, "norm": "Bandura, Self-Efficacy (1997)", "opts": ["À crença do indivíduo em sua capacidade de executar com êxito determinada ação", "Ao reforço que o indivíduo administra a si mesmo após cumprir uma meta", "À tendência inata do organismo a buscar competência e domínio do ambiente", "À capacidade objetiva da pessoa, medida diretamente em desempenho, de realizar determinada tarefa"], "feedback": "Autoeficácia é a crença na própria capacidade de organizar e executar as ações necessárias para um resultado — uma avaliação subjetiva, não a habilidade objetiva. Ela influencia esforço, persistência e escolhas, e marca a virada cognitiva na teoria de Bandura."}, {"q": "O neobehaviorismo de Tolman distinguiu-se do behaviorismo radical ao postular:", "correct": 3, "norm": "Tolman, Cognitive Maps in Rats and Men (1948)", "opts": ["A eliminação de qualquer referência ao comportamento observável", "O abandono completo do conceito de reforço na explicação da conduta", "A primazia absoluta e irrestrita dos reflexos inatos sobre toda forma de aprendizagem", "Variáveis intervenientes entre estímulo e resposta, como os mapas cognitivos"], "feedback": "Tolman propôs um behaviorismo “intencional”, com variáveis intervenientes entre estímulo e resposta — como mapas cognitivos. Seus ratos demonstravam aprendizagem latente (aprendida sem reforço, expressa só depois), desafiando o modelo S-R estrito."}, {"q": "Hull, outro neobehaviorista, é conhecido por um sistema teórico baseado em:", "correct": 1, "norm": "Hull, Principles of Behavior (1943)", "opts": ["Mapas cognitivos e a aprendizagem latente, que seria expressa apenas quando houvesse reforço disponível", "Redução de impulso (drive) e variáveis postas em equações hipotético-dedutivas", "Aprendizagem puramente observacional mediada por processos atencionais", "Recusa de qualquer variável interna entre o estímulo e a resposta"], "feedback": "Hull buscou uma teoria hipotético-dedutiva e matematizada do comportamento, na qual a aprendizagem dependia da redução de impulsos (drives) ligados a necessidades. Seu rigor formal influenciou gerações, embora o sistema tenha se mostrado complexo demais."}, {"q": "Por que a teoria de Bandura é classificada como “sociocognitiva”, e não como behaviorista radical?", "correct": 2, "norm": "Bandura, Social Foundations of Thought and Action (1986)", "opts": ["Porque rejeita por completo o papel do ambiente na conduta humana", "Porque negaria que o próprio comportamento observável pudesse algum dia ser estudado cientificamente", "Porque admite processos cognitivos mediadores e o determinismo recíproco entre os fatores", "Porque reduz todo comportamento a reflexos condicionados de origem inata"], "feedback": "Bandura introduz processos cognitivos (expectativas, autoeficácia) como mediadores e propõe o determinismo recíproco: pessoa, comportamento e ambiente influenciam-se mutuamente. Isso o afasta do behaviorismo radical, que rejeita causas mentais internas."}, {"q": "Skinner classificava o pensamento e a fala interna (“comportamento verbal encoberto”) como:", "correct": 0, "norm": "Skinner, Comportamento Verbal (1957)", "opts": ["Comportamento, sujeito às mesmas leis dos comportamentos observáveis", "Epifenômenos mentais irrelevantes para uma ciência do comportamento", "Processos cognitivos que extrapolam o alcance da análise do comportamento", "Reflexos inatos não modificáveis por contingências de reforço"], "feedback": "Para o behaviorismo radical, eventos privados (pensar, sentir) também são comportamento e seguem as mesmas leis — apenas não são publicamente observáveis. Skinner não os negava, como às vezes se supõe; ele os incluía no objeto da análise, em Comportamento Verbal."}, {"q": "A principal crítica de Chomsky a Skinner, no debate sobre a linguagem, foi a de que:", "correct": 2, "norm": "Chomsky, A Review of Skinner's Verbal Behavior (1959)", "opts": ["O reforço explicava integralmente a aquisição da sintaxe pelas crianças", "O modelo de reforço seria insuficiente para explicar a aquisição e a criatividade linguística", "A linguagem seria adquirida exclusivamente por imitação direta de modelos adultos do ambiente", "O comportamento verbal não poderia ser objeto de investigação científica"], "feedback": "Chomsky argumentou que crianças produzem e compreendem frases inéditas que nunca ouviram nem foram reforçadas a dizer, e que a rapidez da aquisição excede o que o reforço explicaria. A crítica impulsionou a “revolução cognitiva” — embora analistas do comportamento a contestem."}]}, "5": {"label": "Nível 5 — Análise aplicada do comportamento", "questions": [{"q": "Uma criança faz birra no supermercado e a mãe, para fazê-la parar, compra o doce pedido. A birra aumenta nas semanas seguintes. A análise correta é:", "correct": 3, "norm": "Cooper, Heron & Heward, Applied Behavior Analysis (2007)", "opts": ["A compra do doce funcionou como punição positiva sobre a birra", "A birra foi extinta, pois a criança obteve o que desejava no momento", "A retirada do doce reforçou negativamente o comportamento de fazer birra", "A compra do doce reforçou positivamente a birra, que por isso aumentou"], "feedback": "A consequência (ganhar o doce) aumentou a frequência futura da birra — logo, foi reforço positivo, por definição funcional. De quebra, ceder à birra também reforça negativamente o comportamento da mãe (que vê a birra cessar) — a armadilha das contingências entrelaçadas."}, {"q": "Na análise funcional do comportamento, o modelo de três termos (tríplice contingência) corresponde a:", "correct": 0, "norm": "Skinner (1953); Cooper, Heron & Heward (2007)", "opts": ["Antecedente, comportamento (resposta) e consequência", "Estímulo, organismo, resposta e reforço subsequente", "Crença, emoção e comportamento manifesto resultante", "Pensamento automático, distorção cognitiva e esquema nuclear"], "feedback": "A tríplice contingência — antecedente, comportamento, consequência — é a unidade básica de análise. Identificar o que precede e o que segue a resposta permite compreender sua função e planejar a intervenção. O modelo crença-emoção-comportamento pertence à TCC."}, {"q": "Um terapeuta quer instalar a fala funcional em uma criança não-verbal com autismo. A estratégia comportamental indicada é:", "correct": 2, "norm": "Cooper, Heron & Heward, Applied Behavior Analysis (2007)", "opts": ["Aguardar a maturação neurológica antes de qualquer intervenção sobre a fala", "Punir sistematicamente as vocalizações inadequadas até que restem apenas as formas corretas", "Modelar a fala por aproximações sucessivas, reforçando tentativas próximas do alvo", "Apresentar um modelo falante uma única vez e esperar a imitação espontânea"], "feedback": "A modelagem (shaping) por aproximações sucessivas é o procedimento de eleição: reforçam-se vocalizações cada vez mais próximas da palavra-alvo. Combinada a ajudas (prompts) e ao seu desvanecimento gradual, é base de programas de comunicação na intervenção sobre autismo."}, {"q": "O procedimento de “esvanecimento de ajuda” (fading de prompts) tem como objetivo:", "correct": 1, "norm": "Cooper, Heron & Heward, Applied Behavior Analysis (2007)", "opts": ["Aumentar progressivamente as ajudas oferecidas até que o comportamento se torne inteiramente automático", "Reduzir gradualmente as ajudas, transferindo o controle ao estímulo natural da situação", "Punir o uso de ajudas para acelerar a independência da criança atendida", "Manter as ajudas constantes para garantir acertos ao longo de todo o ensino"], "feedback": "O fading reduz progressivamente os prompts (físicos, gestuais, verbais) para que a resposta passe a ocorrer sob controle do estímulo natural, e não da ajuda. Falhar em desvanecer cria dependência do prompt — um erro comum na intervenção aplicada."}, {"q": "Numa intervenção para reduzir comportamento agressivo, o reforço diferencial de comportamento alternativo (DRA) consiste em:", "correct": 0, "norm": "Cooper, Heron & Heward, Applied Behavior Analysis (2007)", "opts": ["Reforçar uma resposta alternativa adequada, que cumpra a mesma função da agressão", "Punir a agressão de forma consistente e sistemática até a sua completa e definitiva eliminação", "Reforçar a criança apenas nos intervalos em que não houver qualquer resposta", "Ignorar tanto a agressão quanto qualquer comportamento alternativo emitido"], "feedback": "No DRA, identifica-se a função da agressão (obter atenção, fugir de tarefa) e reforça-se uma resposta alternativa que cumpra a mesma função de modo adequado (pedir ajuda, solicitar pausa). Ensina-se o que fazer, em vez de apenas suprimir o problema."}, {"q": "Um analista observa que um aluno se comporta mal sempre que lhe pedem tarefas difíceis, e que isso resulta em ser retirado da sala. A função provável do comportamento é:", "correct": 3, "norm": "Iwata et al., Functional Analysis (1982/1994)", "opts": ["Obtenção de atenção social por parte dos colegas da turma", "Acesso direto a um item concreto ou a uma atividade tangível desejada pelo aluno em questão", "Autoestimulação sensorial automática, sem relação com o ambiente", "Fuga ou esquiva da tarefa difícil, reforçada negativamente pela retirada da sala"], "feedback": "Se o “mau comportamento” é seguido pela remoção da tarefa aversiva, ele é mantido por reforço negativo — fuga/esquiva. Punir com a retirada da sala, nesse caso, alimenta a função: dá exatamente o que o comportamento busca. A análise funcional evita esse erro."}, {"q": "A economia de fichas (token economy), em contextos clínicos e institucionais, baseia-se em:", "correct": 1, "norm": "Ayllon & Azrin, The Token Economy (1968)", "opts": ["Punição negativa sistemática mediante retirada de privilégios já conquistados", "Reforçadores condicionados generalizados, as fichas, trocáveis por reforçadores de apoio", "Reforço primário imediato, como o alimento, fornecido a cada resposta-alvo que for emitida", "Modelação por observação de colegas que recebem reforço pela conduta"], "feedback": "As fichas são reforçadores condicionados generalizados: têm valor por serem trocáveis por diversos reforçadores de apoio (itens, atividades). Permitem reforçar de imediato e adiar a troca, contornando a indisponibilidade do reforçador final no momento da resposta."}, {"q": "Um programa de intervenção precoce intensiva para autismo de base comportamental (modelo ABA) caracteriza-se por:", "correct": 2, "norm": "Lovaas (1987); Cooper, Heron & Heward (2007)", "opts": ["Sessões breves e espaçadas, conduzidas sem coleta sistemática de dados", "Foco unicamente na extinção de comportamentos-problema, sem qualquer ensino de novos repertórios", "Ensino estruturado de repertórios por tentativas discretas, com registro sistemático de dados", "Intervenção centrada apenas na orientação dos pais, sem trabalho direto com a criança"], "feedback": "Programas ABA empregam ensino por tentativas discretas (antecedente-resposta-consequência bem definidos), reforço sistemático, prompts e seu fading, e — central — coleta contínua de dados para ajustar o ensino. A decisão guiada por dados é uma marca da abordagem."}, {"q": "Ao registrar a frequência de um comportamento antes de intervir, o analista está estabelecendo:", "correct": 0, "norm": "Cooper, Heron & Heward, Applied Behavior Analysis (2007)", "opts": ["A linha de base, o parâmetro de referência para avaliar o efeito da intervenção", "A operação motivadora que altera momentaneamente o valor do reforçador que é o alvo", "O estímulo discriminativo que sinalizará a resposta desejada", "O esquema de reforço que será aplicado durante a intervenção"], "feedback": "A linha de base é a medida do comportamento antes de qualquer intervenção, e serve de referência para julgar se a intervenção funcionou. Sem ela, não se distingue mudança real de variação espontânea — daí seu papel central nos delineamentos de caso único."}, {"q": "No delineamento experimental de reversão (ABAB), a retirada temporária da intervenção na segunda fase “A” serve para:", "correct": 2, "norm": "Cooper, Heron & Heward, Applied Behavior Analysis (2007)", "opts": ["Punir diretamente o comportamento-alvo que havia aumentado durante a fase de intervenção", "Oferecer um descanso ao participante antes de iniciar uma nova fase de intervenção", "Demonstrar que foi a intervenção, e não outro fator qualquer, que produziu a mudança", "Substituir definitivamente a intervenção por uma condição de controle"], "feedback": "No ABAB, se o comportamento muda com a intervenção (B), volta ao padrão inicial quando ela é retirada (segundo A) e muda de novo quando reintroduzida (segundo B), demonstra-se controle experimental: a intervenção é a causa provável da mudança, e não fatores externos."}]}, "6": {"label": "Nível 6 — Casos complexos e integração", "questions": [{"q": "Uma adolescente se corta e, ao fazê-lo, relata alívio imediato de uma tensão emocional intensa. Em termos comportamentais, a automutilação é mantida principalmente por:", "correct": 2, "norm": "Skinner (1953); Cooper, Heron & Heward (2007)", "opts": ["Reforço positivo, exclusivamente pela atenção social que a conduta atrai dos cuidadores próximos", "Punição positiva, pela dor física que se segue ao comportamento", "Reforço negativo de tipo automático, pela redução de um estado aversivo interno", "Reforço positivo automático, pela sensação física agradável que produz"], "feedback": "Quando o comportamento é seguido pela redução de um estado aversivo (a tensão), ele é mantido por reforço negativo — automático, pois a consequência é gerada pelo próprio organismo, sem mediação social. Identificar a função (alívio) orienta a intervenção: ensinar respostas alternativas que produzam o mesmo alívio."}, {"q": "Um homem com transtorno de pânico passa a evitar shoppings após uma crise. Com o tempo, a evitação se generaliza e a vida social encolhe. O paradoxo comportamental da esquiva é que:", "correct": 0, "norm": "Skinner (1953); Mowrer, Two-Factor Theory (1947)", "opts": ["A esquiva alivia no curto prazo e se fortalece, mantendo o medo no longo", "A esquiva extinguiria gradualmente o medo, embora reduza bastante o repertório social do indivíduo", "A esquiva pune o comportamento de medo, diminuindo a ansiedade de forma estável e duradoura", "A esquiva é eliciada de forma reflexa pelo shopping, sem qualquer aprendizagem envolvida"], "feedback": "A teoria dos dois fatores de Mowrer explica o ciclo: o medo é condicionado classicamente; a esquiva, reforçada negativamente pelo alívio imediato, impede a extinção do medo — que precisaria da exposição ao estímulo temido. O alívio de hoje é a manutenção do problema amanhã."}, {"q": "Em um programa para autismo, uma criança aprende a pedir “água” apenas com o terapeuta X, na sala Y. Fora dali, não pede. O problema técnico e sua solução são:", "correct": 3, "norm": "Stokes & Baer, An Implicit Technology of Generalization (1977)", "opts": ["Excesso de reforço na sala; bastaria reduzir drasticamente a densidade de reforço ofertada à criança", "Falta de linha de base; recomeçar todo o registro do comportamento-alvo", "Punição insuficiente; introduzir consequências aversivas aos erros cometidos", "Falha de generalização; programar diversos contextos, pessoas e exemplos de ensino"], "feedback": "O comportamento ficou sob controle estrito de um contexto (terapeuta e sala). A generalização precisa ser programada, não esperada: ensinar com vários terapeutas, ambientes e exemplos, e reforçar a resposta em situações naturais. Generalização que não é planejada raramente acontece."}, {"q": "Uma equipe escolar pune um aluno com suspensões frequentes, mas o comportamento agressivo piora a cada suspensão. Na leitura analítico-comportamental, a hipótese mais provável é:", "correct": 1, "norm": "Iwata et al. (1982/1994); Cooper, Heron & Heward (2007)", "opts": ["A punição estaria fraca demais; suspensões bem mais longas é que resolveriam de vez o problema", "A suspensão reforça negativamente a agressão, cuja função é a fuga da escola aversiva", "O aluno tem um déficit biológico que torna toda intervenção comportamental inócua", "A agressão é eliciada de forma reflexa pelo ambiente escolar, sem função"], "feedback": "Se o aluno acha a escola aversiva, a suspensão — que o retira dela — funciona como reforço negativo da agressão, e não como punição. Aumentar a “dose” do que reforça só piora. A análise funcional reorientaria para identificar e tratar a função de fuga, com ensino de alternativas."}, {"q": "Um analista do comportamento e um terapeuta cognitivo discutem um caso de depressão. A contribuição especificamente comportamental, hoje validada de forma autônoma, é:", "correct": 0, "norm": "Jacobson et al., Behavioral Activation (1996); Martell et al. (2001)", "opts": ["A ativação comportamental: reengajar em atividades reforçadoras, sem esperar o humor melhorar", "A reestruturação cognitiva sistemática das crenças nucleares depressivas do próprio paciente", "A análise dos sonhos como via de acesso ao conteúdo inconsciente reprimido", "A interpretação da transferência depressiva tal como ela vai surgindo no vínculo com o terapeuta"], "feedback": "A ativação comportamental parte da hipótese de que a depressão se mantém por baixo contato com reforçadores positivos e por ciclos de esquiva. Reengajar o paciente em atividades com potencial reforçador — antes de “esperar a vontade voltar” — tem eficácia comparável ao protocolo cognitivo completo."}, {"q": "Sobre os limites éticos da punição em intervenções comportamentais contemporâneas, a posição predominante é:", "correct": 2, "norm": "Cooper, Heron & Heward (2007); diretrizes de prática em ABA", "opts": ["A punição é o procedimento de primeira escolha por sua rapidez de efeito", "A punição poderia ser aplicada livremente, desde que algum reforço também estivesse presente no plano", "Priorizam-se procedimentos de reforço; a punição fica como último recurso, sob critérios estritos", "A punição é sempre antiética e jamais admissível em qualquer circunstância"], "feedback": "O consenso técnico-ético prioriza intervenções baseadas em reforço (DRA, DRO, ensino de habilidades). Procedimentos aversivos ficam reservados a casos graves, com justificativa, consentimento, supervisão e revisão — e nunca como atalho. Nem proibição absoluta, nem uso livre: último recurso criterioso."}, {"q": "Um cliente diz: “Sei que evitar só piora, mas o alívio é imediato e eu cedo.” Em termos comportamentais, isso ilustra o conflito entre:", "correct": 1, "norm": "Rachlin (2000); Skinner (1953)", "opts": ["O reforço positivo e o reforço negativo atuando ao mesmo tempo sobre uma única e mesma resposta", "Consequências imediatas (alívio) e atrasadas (vida mais ampla), por desconto do atraso", "Comportamento respondente e comportamento operante na mesma situação", "Estímulo discriminativo e estímulo incondicionado competindo entre si"], "feedback": "O alívio imediato da esquiva tem grande poder de controle, enquanto os benefícios de enfrentar (vida mais plena) são atrasados e, por isso, “descontados”. O autocontrole, em análise do comportamento, é justamente escolher o reforçador maior e atrasado sobre o menor e imediato."}, {"q": "Um pesquisador afirma: “O comportamento verbal encoberto não pode ser estudado, pois não é observável.” Do ponto de vista do behaviorismo radical de Skinner, essa afirmação é:", "correct": 3, "norm": "Skinner, Comportamento Verbal (1957); Sobre o Behaviorismo (1974)", "opts": ["Correta, pois eventos privados estão fora do escopo da análise do comportamento", "Correta, pois Skinner reduzia todo comportamento ao que é publicamente observável", "Parcialmente correta, já que somente as emoções é que seriam um objeto legítimo de estudo científico", "Incorreta — para Skinner, eventos privados são comportamento e seguem as mesmas leis"], "feedback": "É um equívoco frequente atribuir a Skinner a negação dos eventos privados. O behaviorismo radical (distinto do metodológico, de Watson) inclui pensar e sentir como comportamento, sujeitos às mesmas variáveis — apenas acessíveis de modo indireto. Privado não é sinônimo de inexistente."}, {"q": "Ao integrar análise do comportamento e as terapias de terceira onda (como a ACT), o ponto de convergência conceitual é que ambas:", "correct": 0, "norm": "Hayes, Barnes-Holmes & Roche, Relational Frame Theory (2001)", "opts": ["Compartilham raízes no behaviorismo, e a ACT se ancora na Teoria das Molduras Relacionais", "Rejeitam por completo e abertamente o conceito de reforço como um mecanismo central de mudança", "Tratam a cognição como causa primeira e independente do comportamento", "Abandonam a análise funcional em favor da reestruturação cognitiva"], "feedback": "A ACT não rompe com o behaviorismo — estende-o. Apoia-se na Teoria das Molduras Relacionais, uma análise comportamental da linguagem e da cognição. Em vez de mudar o conteúdo do pensamento, altera sua função pelo contexto: continuidade, e não ruptura, com a tradição analítico-comportamental."}, {"q": "Síntese final: reforço vicário, modelagem por aproximações sucessivas e mapa cognitivo em ratos são conceitos, respectivamente, de:", "correct": 2, "norm": "Síntese dos autores da tradição comportamental", "opts": ["Skinner, Tolman e Bandura", "Tolman, Bandura e Skinner", "Bandura, Skinner e Tolman", "Bandura, Tolman e Skinner"], "feedback": "O reforço vicário pertence à teoria sociocognitiva de Bandura; a modelagem por aproximações sucessivas (shaping) é de Skinner; o mapa cognitivo, evidenciado na aprendizagem latente em ratos, é de Tolman. Três gerações da tradição, três conceitos que caem juntos em prova."}]}};
+const LEVEL_DESC = {"1":"Fundamentos e classificação","2":"Semiologia das funções psíquicas","3":"Transtornos do humor","4":"Ansiedade, TOC e trauma","5":"Espectro psicótico","6":"Personalidade e síntese"};
+const MAX_LEVEL = 6;
+let unlocked = {"1":true,"2":false,"3":false,"4":false,"5":false,"6":false};
+let completed = {"1":false,"2":false,"3":false,"4":false,"5":false,"6":false};
+const SAVE_KEY = "pq_behaviorismo_v1";
+function salvarProgresso(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({c:completed})); }catch(e){} }
+(function(){ try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(s&&s.c){ for(const k in completed){ if(s.c[k]){ completed[k]=true; unlocked[k]=true; const n=(+k)+1; if(n<=MAX_LEVEL) unlocked[n]=true; } } } }catch(e){} })();
+let state = { currentLevel: null, currentQ: 0, score: 0, answered: false, lastPassed: false };
+
+function startLevel(lvl) {
+  if (!LEVELS[lvl] || !unlocked[lvl]) return;
+  state.currentLevel = lvl; state.currentQ = 0; state.score = 0; state.answered = false;
+  document.getElementById('level-select').style.display = 'none';
+  document.getElementById('completion-banner').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('quiz-level-label').textContent = `Nível ${lvl}`;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const level = LEVELS[state.currentLevel];
+  const q = level.questions[state.currentQ];
+  const total = level.questions.length;
+  state.answered = false;
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('question-counter').textContent = `Pergunta ${state.currentQ + 1} de ${total}`;
+  document.getElementById('progress-fill').style.width = `${(state.currentQ / total) * 100}%`;
+  document.getElementById('question-text').textContent = q.q;
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(i, btn);
+    list.appendChild(btn);
+  });
+}
+
+function selectOption(idx, btn) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = LEVELS[state.currentLevel].questions[state.currentQ];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+  const feedbackBox = document.getElementById('feedback-box');
+  if (idx === q.correct) {
+    state.score++;
+    btn.classList.add('correct');
+    feedbackBox.className = 'feedback-box correct';
+    document.getElementById('feedback-label').textContent = '✓ Correto';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('reveal-correct');
+    feedbackBox.className = 'feedback-box wrong';
+    document.getElementById('feedback-label').textContent = '✗ Incorreto';
+  }
+  const normHtml = q.norm ? `<span class="feedback-norm">📌 Base: ${q.norm}</span>` : '';
+  document.getElementById('feedback-text').innerHTML = q.feedback + normHtml;
+  feedbackBox.style.display = 'block';
+  const nextBtn = document.getElementById('next-btn');
+  const isLast = state.currentQ === LEVELS[state.currentLevel].questions.length - 1;
+  nextBtn.textContent = isLast ? 'Ver resultado →' : 'Próxima pergunta →';
+  nextBtn.style.display = 'block';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= LEVELS[state.currentLevel].questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const lvl = state.currentLevel;
+  const total = LEVELS[lvl].questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  const passed = pct >= PASS;
+  state.lastPassed = passed;
+  document.getElementById('result-score').textContent = `${state.score}/${total}`;
+  document.getElementById('result-score-label').textContent = `${pct}% de acerto`;
+  let emoji, title, msg;
+  if (pct === 100) { emoji = '🏆'; title = 'Perfeito!'; msg = 'Gabaritou — do reflexo condicionado à tríplice contingência, tudo no lugar.'; }
+  else if (pct >= PASS) { emoji = '🎯'; title = 'Aprovado!'; msg = 'Sólido. Revise os itens que escaparam e siga em frente com confiança.'; }
+  else { emoji = '📖'; title = 'Revisar antes de continuar'; msg = `Abaixo de ${PASS}%. Revise o conteúdo deste nível e tente novamente — é preciso ${PASS}% para desbloquear o próximo.`; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-message').textContent = msg;
+
+  if (passed) {
+    completed[lvl] = true;
+    if (lvl < MAX_LEVEL) unlocked[lvl + 1] = true;
+    salvarProgresso();
+  }
+  const nextBtn = document.getElementById('next-level-btn');
+  if (lvl >= MAX_LEVEL) {
+    nextBtn.textContent = passed ? 'Módulo concluído ✓' : 'Refazer para concluir';
+    nextBtn.disabled = passed;
+  } else {
+    nextBtn.textContent = 'Próximo nível →';
+    nextBtn.disabled = !passed;
+  }
+  updateLevelCards();
+}
+
+function updateLevelCards() {
+  for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+    const card = document.getElementById('card-' + lvl);
+    const status = document.getElementById('status-' + lvl);
+    card.classList.remove('completed', 'locked');
+    card.onclick = null;
+    if (completed[lvl]) {
+      card.classList.add('completed');
+      status.className = 'level-status done';
+      status.textContent = '✓ Concluído';
+      card.onclick = () => startLevel(lvl);
+    } else if (unlocked[lvl]) {
+      status.className = 'level-status available';
+      status.textContent = 'Disponível';
+      card.onclick = () => startLevel(lvl);
+    } else {
+      card.classList.add('locked');
+      status.className = 'level-status locked-txt';
+      status.textContent = '🔒 Bloqueado';
+    }
+  }
+}
+
+function retryLevel() { startLevel(state.currentLevel); }
+
+function goNextLevel() {
+  const next = state.currentLevel + 1;
+  if (next <= MAX_LEVEL && unlocked[next]) startLevel(next);
+  else backToMenu();
+}
+
+function backToMenu() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('level-select').style.display = 'block';
+  updateLevelCards();
+  const allDone = Object.keys(completed).every(k => completed[k]);
+  document.getElementById('completion-banner').style.display = allDone ? 'block' : 'none';
+}
+
+function aplicarAcesso() {
+  if (MODO === "demo" && !GRATIS_NA_DEMO) {
+    document.getElementById('level-select').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('paywall').style.display = 'block';
+    var btn = document.getElementById('btn-venda');
+    if (LINK_VENDA && LINK_VENDA !== "#") {
+      btn.setAttribute('href', LINK_VENDA);
+    } else {
+      btn.style.opacity = '.55';
+      btn.style.cursor = 'not-allowed';
+      btn.onclick = function (e) { e.preventDefault(); };
+      document.getElementById('aviso-link').style.display = 'block';
+    }
+  }
+}
+aplicarAcesso();
+updateLevelCards();
+</script>
+<footer style="width:100%; max-width:720px; text-align:center; margin-top:40px; padding-top:18px; border-top:1px solid var(--border); font-size:12px; color:var(--text-dimmer); line-height:1.6;">
+  Claudio Marinho de Albuquerque · CRP-02/20303
+</footer>
+</body>
+</html>

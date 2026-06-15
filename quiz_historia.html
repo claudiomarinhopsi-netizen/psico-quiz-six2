@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz História e Origens — O Nascimento da Psicologia Científica</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117; --surface: #181c27; --surface2: #1f2535; --border: #2a3045;
+    --accent: #4f8ef7; --accent2: #7c5cbf; --success: #3ecf8e; --error: #f75f5f;
+    --warning: #f7b955; --text: #e8eaf0; --text-dim: #8892a4; --text-dimmer: #4a5568;
+    --radius: 14px; --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 400; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 60px; }
+  .module-header { width: 100%; max-width: 720px; margin-bottom: 32px; text-align: center; }
+  .module-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); background: rgba(79,142,247,.12); border: 1px solid rgba(79,142,247,.25); border-radius: 20px; padding: 4px 14px; margin-bottom: 14px; }
+  .module-title { font-family: 'DM Serif Display', serif; font-size: clamp(28px, 6vw, 42px); line-height: 1.15; color: var(--text); margin-bottom: 8px; }
+  .module-title em { font-style: italic; color: var(--accent); }
+  .module-subtitle { font-size: 15px; color: var(--text-dim); font-weight: 300; }
+  #level-select { width: 100%; max-width: 720px; }
+  .levels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+  .level-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px 14px; cursor: pointer; transition: all .2s ease; text-align: center; position: relative; overflow: hidden; }
+  .level-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
+  .level-card.l1::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l2::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l3::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l4::before { background: linear-gradient(135deg, rgba(247,185,85,.08), transparent); }
+  .level-card.l5::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l6::before { background: linear-gradient(135deg, rgba(62,207,142,.08), transparent); }
+  .level-card:hover:not(.locked)::before { opacity: 1; }
+  .level-card:hover:not(.locked) { border-color: rgba(79,142,247,.4); transform: translateY(-2px); }
+  .level-card.locked { opacity: .4; cursor: not-allowed; }
+  .level-card.completed { border-color: var(--success); }
+  .level-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+  .level-name { font-family: 'DM Serif Display', serif; font-size: 15px; margin-bottom: 3px; }
+  .level-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+  .level-status { margin-top: 8px; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .level-status.done { color: var(--success); }
+  .level-status.locked-txt { color: var(--text-dimmer); }
+  .level-status.available { color: var(--accent); }
+  #quiz-screen { width: 100%; max-width: 720px; display: none; }
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .back-btn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all .2s; }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-level-badge { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 6px; width: 100%; margin-bottom: 28px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s ease; }
+  .question-counter { font-size: 12px; color: var(--text-dimmer); margin-bottom: 10px; text-align: right; }
+  .question-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 28px 24px; margin-bottom: 16px; }
+  .question-text { font-family: 'DM Serif Display', serif; font-size: clamp(16px, 3.5vw, 21px); line-height: 1.4; color: var(--text); }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px 18px; text-align: left; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; transition: all .18s ease; display: flex; align-items: flex-start; gap: 12px; line-height: 1.45; }
+  .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; min-width: 24px; border-radius: 6px; background: var(--surface2); font-size: 12px; font-weight: 600; color: var(--text-dim); transition: all .18s; }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,142,247,.06); }
+  .option-btn:hover:not(:disabled) .option-letter { background: var(--accent); color: #fff; }
+  .option-btn.correct { border-color: var(--success); background: rgba(62,207,142,.08); }
+  .option-btn.correct .option-letter { background: var(--success); color: #fff; }
+  .option-btn.wrong { border-color: var(--error); background: rgba(247,95,95,.08); }
+  .option-btn.wrong .option-letter { background: var(--error); color: #fff; }
+  .option-btn.reveal-correct { border-color: var(--success); background: rgba(62,207,142,.05); opacity: .7; }
+  .option-btn:disabled { cursor: default; }
+  .feedback-box { border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 16px; font-size: 14px; line-height: 1.6; display: none; animation: slideUp .25s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct { background: rgba(62,207,142,.1); border: 1px solid rgba(62,207,142,.3); color: #a8f0cf; }
+  .feedback-box.wrong { background: rgba(247,95,95,.1); border: 1px solid rgba(247,95,95,.3); color: #ffa8a8; }
+  .feedback-label { font-weight: 600; font-size: 13px; letter-spacing: .04em; margin-bottom: 5px; text-transform: uppercase; }
+  .feedback-norm { display: block; margin-top: 8px; font-size: 12px; color: var(--text-dim); font-style: italic; }
+  .next-btn { width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: var(--radius-sm); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; padding: 15px; cursor: pointer; transition: opacity .2s, transform .2s; display: none; }
+  .next-btn:hover { opacity: .9; transform: translateY(-1px); }
+  #result-screen { width: 100%; max-width: 720px; display: none; text-align: center; }
+  .result-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 40px 28px; }
+  .result-emoji { font-size: 52px; margin-bottom: 16px; display: block; }
+  .result-title { font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 8px; }
+  .result-score { font-size: 48px; font-weight: 600; color: var(--accent); margin: 16px 0 4px; }
+  .result-score-label { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; }
+  .result-message { font-size: 15px; color: var(--text-dim); line-height: 1.6; margin-bottom: 28px; max-width: 460px; margin-left: auto; margin-right: auto; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-outline { background: none; border: 1.5px solid var(--border); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; transition: all .2s; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+  #completion-banner { width: 100%; max-width: 720px; display: none; background: linear-gradient(135deg, rgba(62,207,142,.12), rgba(79,142,247,.08)); border: 1.5px solid rgba(62,207,142,.3); border-radius: var(--radius); padding: 24px; text-align: center; margin-top: 20px; }
+  #completion-banner h3 { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; color: var(--success); }
+  #completion-banner p { font-size: 14px; color: var(--text-dim); }
+  @media (max-width: 520px) { .levels-grid { grid-template-columns: repeat(2, 1fr); } .question-card { padding: 20px 16px; } .option-btn { padding: 12px 14px; font-size: 13px; } }
+</style>
+</head>
+<body>
+
+<header class="module-header">
+  <div class="module-tag">Módulo 01 · Fundamentos Históricos</div>
+  <h1 class="module-title">História <em>e Origens</em></h1>
+  <p class="module-subtitle">O nascimento da psicologia científica · 60 questões · 6 níveis</p>
+</header>
+
+<div id="level-select">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div class="levels-grid">
+    <div class="level-card l1" id="card-1" onclick="startLevel(1)">
+      <span class="level-icon">🧭</span>
+      <div class="level-name">Nível 1</div>
+      <div class="level-desc">O nascimento de uma ciência</div>
+      <div class="level-status available" id="status-1">Disponível</div>
+    </div>
+    <div class="level-card l2 locked" id="card-2">
+      <span class="level-icon">🧠</span>
+      <div class="level-name">Nível 2</div>
+      <div class="level-desc">Raízes filosóficas e fisiológicas</div>
+      <div class="level-status locked-txt" id="status-2">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l3 locked" id="card-3">
+      <span class="level-icon">🌧️</span>
+      <div class="level-name">Nível 3</div>
+      <div class="level-desc">Psicofísica e métodos</div>
+      <div class="level-status locked-txt" id="status-3">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l4 locked" id="card-4">
+      <span class="level-icon">⚡</span>
+      <div class="level-name">Nível 4</div>
+      <div class="level-desc">Wundt e os fundadores</div>
+      <div class="level-status locked-txt" id="status-4">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l5 locked" id="card-5">
+      <span class="level-icon">🌀</span>
+      <div class="level-name">Nível 5</div>
+      <div class="level-desc">Distinções e mitos</div>
+      <div class="level-status locked-txt" id="status-5">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l6 locked" id="card-6">
+      <span class="level-icon">🧩</span>
+      <div class="level-name">Nível 6</div>
+      <div class="level-desc">Casos e historiografia</div>
+      <div class="level-status locked-txt" id="status-6">🔒 Bloqueado</div>
+    </div>
+  </div>
+
+  <div id="completion-banner">
+    <h3>🎓 Módulo Concluído!</h3>
+    <p>Você percorreu os 6 níveis de História e Origens — das raízes filosóficas e fisiológicas ao laboratório de Wundt, à psicofísica e à historiografia crítica da disciplina.</p>
+  </div>
+</div>
+
+<div id="paywall" style="display:none; width:100%; max-width:720px; text-align:center;">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div style="background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:36px 26px;">
+    <div style="font-size:42px; margin-bottom:10px;">🔒</div>
+    <h2 style="font-family:'DM Serif Display',serif; font-size:25px; margin-bottom:6px; color:var(--text);">História e Origens · Premium</h2>
+    <p style="font-size:13px; color:var(--accent); font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-bottom:22px;">6 níveis · 60 questões com feedback explicativo</p>
+    <ul style="list-style:none; max-width:430px; margin:0 auto 28px; text-align:left;"><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 1 — O nascimento de uma ciência</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 2 — Raízes filosóficas e fisiológicas</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 3 — Psicofísica e os primeiros métodos</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 4 — Wundt em detalhe e os outros fundadores</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 5 — Distinções e mitos historiográficos</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 6 — Casos, métodos e historiografia</li></ul>
+    <p style="font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:12px;">— Questão de amostra —</p>
+    <div style="background:var(--surface2); border:1.5px solid var(--border); border-radius:var(--radius); padding:18px 16px; max-width:560px; margin:0 auto 24px; text-align:left;">
+      <p style="font-family:'DM Serif Display',serif; font-size:16px; line-height:1.45; margin-bottom:14px;">Quem é tradicionalmente considerado o fundador da psicologia como ciência experimental?</p>
+      <div style="border:1.5px solid var(--success); background:rgba(62,207,142,.08); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--success);color:#fff;">A</span><span>Wilhelm Wundt, que instalou o primeiro laboratório dedicado à psicologia experimental</span></div>
+      <div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">B</span><span>Sigmund Freud, criador, em Viena, do método de investigação clínica do inconsciente humano</span></div>
+      <div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">C</span><span>William James, autor do primeiro grande tratado de psicologia norte-americano</span></div>
+      <div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">D</span><span>John Watson, que propôs uma psicologia restrita ao comportamento observável</span></div>
+      <div style="background:rgba(62,207,142,.1); border:1px solid rgba(62,207,142,.3); border-radius:var(--radius-sm); padding:13px 14px; margin-top:10px; font-size:13px; line-height:1.55; color:#a8f0cf;"><strong style="display:block; font-size:11px; letter-spacing:.05em; text-transform:uppercase; margin-bottom:4px;">✓ Feedback explicativo</strong>Wundt fundou em Leipzig, em 1879, o primeiro laboratório formal e institucional dedicado à psicologia experimental — o marco convencional do nascimento da disciplina como ciência autônoma. James, Freud e Watson foram decisivos, mas em outras frentes e depois.<br><span style="opacity:.8; font-size:12px;">📌 Base: Boring, História da Psicologia Experimental (1950)</span></div>
+    </div>
+    <p style="font-size:14.5px; color:var(--text-dim); line-height:1.65; max-width:470px; margin:0 auto 22px;">Cada questão segue esse padrão de feedback. O módulo de <strong style="color:var(--text);">TCC</strong> está grátis para você experimentar — este e os demais fazem parte da versão completa, com acesso vitalício e atualizações inclusas.</p>
+    <a id="btn-venda" class="btn-primary" style="display:inline-block; text-decoration:none;" href="#">Liberar acesso completo →</a>
+    <p style="font-size:12px; color:var(--text-dim); margin-top:12px;">Garantia de 7 dias · reembolso integral</p>
+    <p id="aviso-link" style="display:none; font-size:12px; color:var(--text-dimmer); margin-top:14px;">(configure o link de venda em <code>LINK_VENDA</code>)</p>
+  </div>
+</div>
+
+<div id="quiz-screen">
+  <div class="quiz-top">
+    <button class="back-btn" onclick="backToMenu()">← Voltar</button>
+    <span class="quiz-level-badge" id="quiz-level-label">Nível 1</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="question-counter" id="question-counter">Pergunta 1 de 10</div>
+  <div class="question-card">
+    <p class="question-text" id="question-text"></p>
+  </div>
+  <div class="options-list" id="options-list"></div>
+  <div class="feedback-box" id="feedback-box">
+    <div class="feedback-label" id="feedback-label"></div>
+    <div id="feedback-text"></div>
+  </div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima pergunta →</button>
+</div>
+
+<div id="result-screen">
+  <div class="result-card">
+    <span class="result-emoji" id="result-emoji"></span>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-score-label" id="result-score-label"></div>
+    <p class="result-message" id="result-message"></p>
+    <div class="result-actions">
+      <button class="btn-outline" onclick="retryLevel()">Tentar novamente</button>
+      <button class="btn-primary" id="next-level-btn" onclick="goNextLevel()">Próximo nível →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASS = 80;
+
+/* ===== CONTROLE DE ACESSO (freemium) =====================================
+   MODO = "demo"     -> versão PÚBLICA: módulo pago mostra só o convite de compra.
+   MODO = "completo" -> cópia da ÁREA DE MEMBROS (Kiwify): libera tudo.
+   Ao subir este arquivo na área de membros, troque MODO para "completo".   */
+const MODO = "completo";
+const GRATIS_NA_DEMO = false;   // true só no TCC (isca grátis)
+const LINK_VENDA = "https://pay.kiwify.com.br/Q4aZkkY";             // <- cole aqui o link de vendas da Kiwify
+/* ========================================================================= */
+const LEVELS = {"1": {"label": "Nível 1 — O nascimento de uma ciência", "questions": [{"q": "Quem é tradicionalmente considerado o fundador da psicologia como ciência experimental?", "correct": 0, "norm": "Boring, História da Psicologia Experimental (1950)", "opts": ["Wilhelm Wundt, que instalou o primeiro laboratório dedicado à psicologia experimental", "Sigmund Freud, criador, em Viena, do método de investigação clínica do inconsciente humano", "William James, autor do primeiro grande tratado de psicologia norte-americano", "John Watson, que propôs uma psicologia restrita ao comportamento observável"], "feedback": "Wundt fundou em Leipzig, em 1879, o primeiro laboratório formal e institucional dedicado à psicologia experimental — o marco convencional do nascimento da disciplina como ciência autônoma. James, Freud e Watson foram decisivos, mas em outras frentes e depois."}, {"q": "Em que ano e cidade situa-se o marco convencional da fundação da psicologia científica?", "correct": 2, "norm": "Boring, História da Psicologia Experimental (1950)", "opts": ["Em 1860, na cidade de Viena, com a publicação dos primeiros trabalhos clínicos", "Em 1890, na Universidade de Harvard, nos Estados Unidos da América", "Em 1879, na cidade alemã de Leipzig, com a criação do laboratório de Wundt", "Em 1900, na cidade de Paris, durante o congresso internacional de psicologia"], "feedback": "O ano de 1879 e a Universidade de Leipzig marcam, por convenção, a fundação da psicologia como ciência: foi quando Wundt destinou um espaço próprio à pesquisa experimental sistemática, com alunos e produção continuada. É uma data simbólica, mas amplamente aceita."}, {"q": "Antes de tornar-se ciência autônoma, a psicologia constituía-se como ramo de quais campos?", "correct": 0, "norm": "Schultz & Schultz, História da Psicologia Moderna (2016)", "opts": ["Da filosofia e da fisiologia, das quais herdou problemas e métodos", "Da medicina e da teologia, que definiam a alma e suas enfermidades", "Da física e da matemática, que ofereciam seus modelos de mensuração", "Da biologia e da antropologia, voltadas à evolução das espécies"], "feedback": "A psicologia nasceu do encontro de duas tradições: a filosofia (que formulava as questões sobre a mente e o conhecimento) e a fisiologia experimental alemã (que oferecia o método de laboratório). Wundt, formado em medicina e fisiologia, foi quem soldou as duas."}, {"q": "O método central empregado por Wundt em seu laboratório era:", "correct": 1, "norm": "Wundt, Princípios de Psicologia Fisiológica (1874)", "opts": ["A associação livre dos conteúdos que ocorriam à mente do participante", "A autobservação controlada de experiências internas sob condições experimentais", "A observação naturalística do comportamento em ambientes do cotidiano", "A análise interpretativa e simbólica dos relatos de sonhos colhidos com cada participante"], "feedback": "Wundt usava a experimentelle Selbstbeobachtung: uma autobservação rigorosamente controlada, ligada a estímulos padronizados e a medidas objetivas (como o tempo de reação). Era bem distinta da introspecção livre e qualitativa que mais tarde seria associada a Titchener."}, {"q": "O objeto de estudo da psicologia de Wundt era, em primeiro plano:", "correct": 2, "norm": "Wundt, Princípios de Psicologia Fisiológica (1874)", "opts": ["O comportamento observável e mensurável de forma pública pelo experimentador", "Os conteúdos inconscientes inferidos a partir de sintomas e atos falhos", "A experiência consciente imediata, analisada sob condições controladas", "As diferenças individuais de inteligência medidas por instrumentos padronizados"], "feedback": "Wundt definia a psicologia como o estudo da experiência imediata — a consciência tal como vivida, antes de interpretá-la como mundo físico. Distinguia-a das ciências naturais, que tratam da experiência mediata. Comportamento, inconsciente e testes pertencem a outras tradições."}, {"q": "A obra que Wundt publicou em 1874, considerada um manifesto fundador da área, foi:", "correct": 3, "norm": "Wundt, Princípios de Psicologia Fisiológica (1874)", "opts": ["A Interpretação dos Sonhos, obra que inaugurou o estudo sistemático do inconsciente humano", "Os Princípios de Psicologia, primeiro grande tratado da psicologia americana", "Os Elementos de Psicofísica, que formularam as leis da sensação humana", "Os Princípios de Psicologia Fisiológica, que delineou o programa da nova ciência"], "feedback": "Nos Grundzüge der physiologischen Psychologie (1874), Wundt traçou o programa de uma psicologia experimental autônoma. Os distratores são, respectivamente, de Freud (1900), James (1890) e Fechner (1860) — todos fundamentais, em outras frentes."}, {"q": "Nos Estados Unidos, a figura pioneira da psicologia, autor de um tratado de 1890, foi:", "correct": 0, "norm": "James, Os Princípios de Psicologia (1890)", "opts": ["William James, que escreveu Os Princípios de Psicologia", "Edward Titchener, que transplantou o estruturalismo para a universidade de Cornell", "John Dewey, que criticou o conceito de arco reflexo na psicologia da época", "Granville Stanley Hall, que fundou a Associação Americana de Psicologia"], "feedback": "William James é o grande nome da psicologia norte-americana inicial; seu Principles of Psychology (1890) influenciou gerações. Titchener, Dewey e Hall também foram centrais nos EUA, mas James é o pioneiro de maior alcance e o autor do tratado de 1890."}, {"q": "Antes mesmo do laboratório de Wundt, qual campo já buscava medir matematicamente a relação entre estímulo e sensação?", "correct": 2, "norm": "Fechner, Elementos de Psicofísica (1860)", "opts": ["A frenologia, que relacionava faculdades mentais a saliências do crânio humano", "O associacionismo, que descrevia como ideias simples se combinam em complexas", "A psicofísica, que estabeleceu leis quantitativas entre estímulo e sensação", "A psicometria, voltada à construção e validação de testes de inteligência"], "feedback": "A psicofísica de Fechner (1860) antecedeu Wundt e mostrou que a relação entre o mundo físico e a sensação podia ser expressa em fórmulas matemáticas — abrindo caminho para uma psicologia experimental. A frenologia, por sua vez, era pseudociência."}, {"q": "A psicologia experimental surgiu institucionalmente sobretudo a partir da tradição:", "correct": 1, "norm": "Schultz & Schultz, História da Psicologia Moderna (2016)", "opts": ["Da filosofia idealista francesa do final do século dezoito", "Da fisiologia experimental das universidades alemãs do século dezenove", "Da medicina clínica das escolas hospitalares da cidade de Paris", "Da psiquiatria descritiva desenvolvida nas instituições hospitalares britânicas do período"], "feedback": "Foi nos laboratórios de fisiologia das universidades alemãs — com Helmholtz, Müller e outros — que se forjaram o método experimental e a cultura de pesquisa que tornaram possível a psicologia de Wundt. O contexto institucional alemão foi decisivo."}, {"q": "Etimologicamente, a palavra “psicologia” combina os termos gregos que significam:", "correct": 3, "norm": "Schultz & Schultz, História da Psicologia Moderna (2016)", "opts": ["“Comportamento” e “medida”, refletindo a vocação experimental da disciplina", "“Cérebro” e “função”, indicando a base biológica dos processos mentais", "“Sensação” e “lei”, em referência direta às formulações da psicofísica", "“Alma” (psyché) e “estudo/discurso” (logos): o estudo da alma ou da mente"], "feedback": "“Psicologia” vem de psyché (alma, sopro vital) e logos (estudo, discurso). O termo circulava desde o século XVI, muito antes de a disciplina se tornar ciência — o que mostra como a reflexão sobre a mente precede em muito sua institucionalização experimental."}]}, "2": {"label": "Nível 2 — Raízes filosóficas e fisiológicas", "questions": [{"q": "A psicofísica de Fechner e o laboratório de Wundt responderam, na prática, a uma objeção famosa de qual filósofo, que negava à psicologia o estatuto de ciência?", "correct": 2, "norm": "Kant, Princípios Metafísicos da Ciência da Natureza (1786)", "opts": ["De David Hume, para quem o eu não passava de um feixe de percepções", "De René Descartes, que separava radicalmente a substância pensante da extensa", "De Immanuel Kant, que julgava a mente insuscetível de medida e de experimento", "De John Locke, que reduzia toda a mente a uma folha em branco preenchida pela experiência"], "feedback": "Kant sustentava que os fenômenos internos, por não se desdobrarem no espaço nem serem mensuráveis, jamais se sujeitariam à matemática e ao experimento — logo, não haveria psicologia científica. Fechner e Wundt, ao medir a sensação e o tempo de reação, responderam na prática a essa objeção."}, {"q": "O dualismo interacionista de Descartes propunha que:", "correct": 0, "norm": "Descartes, As Paixões da Alma (1649)", "opts": ["Mente e corpo são substâncias distintas que interagem, na sua hipótese, pela glândula pineal", "Mente e corpo são, no fundo, uma só e mesma substância vista sob dois atributos inteiramente diferentes", "Apenas o corpo material existe, sendo a mente uma ilusão derivada da matéria", "A mente determina o corpo sem jamais sofrer qualquer influência por parte dele"], "feedback": "Descartes distinguia a res cogitans (pensante) da res extensa (corpórea) e, para explicar como interagiam, apostou na glândula pineal como ponto de contato. Concebeu o corpo como máquina e introduziu a noção mecânica de reflexo — heranças importantes para a fisiologia posterior."}, {"q": "O empirismo britânico, de Locke a Hume, contribuiu para a psicologia ao defender que:", "correct": 3, "norm": "Locke, Ensaio sobre o Entendimento Humano (1690)", "opts": ["As ideias fundamentais são inatas e independentes de toda experiência sensível", "O conhecimento deriva de formas a priori que estruturam a mente desde o início", "A mente é determinada por facultades hereditárias fixas e imutáveis ao longo da vida", "Todo conhecimento provém da experiência, sendo a mente, ao nascer, uma tábula rasa"], "feedback": "Para Locke, a mente nasce como tábula rasa, preenchida pela experiência sensorial. Essa ênfase na experiência (contra as ideias inatas) e o associacionismo de Hume e Hartley moldaram a psicologia, que herdou a pergunta sobre como ideias simples se combinam em complexas."}, {"q": "A “doutrina das energias nervosas específicas”, de Johannes Müller, afirma que:", "correct": 2, "norm": "Müller, Manual de Fisiologia Humana (1838)", "opts": ["Cada nervo conduz impulsos de natureza elétrica idêntica, sem qualquer especialização", "A intensidade da sensação é proporcional ao logaritmo da intensidade do estímulo", "A qualidade da sensação depende do nervo estimulado, não do estímulo em si", "Os nervos sensoriais e motores compartilham as mesmas vias dentro da medula espinhal"], "feedback": "Müller mostrou que a qualidade da experiência (ver, ouvir) depende de qual nervo é ativado, não da natureza do estímulo — pressionar o olho produz luz, não toque. A ideia aproximou a mente da fisiologia e influenciou a teoria sensorial de Helmholtz, seu aluno."}, {"q": "A medição da velocidade do impulso nervoso por Helmholtz teve enorme impacto porque:", "correct": 0, "norm": "Helmholtz, Sobre a Velocidade de Propagação do Estímulo Nervoso (1850)", "opts": ["Mostrou que processos do sistema nervoso ocorrem no tempo e podem ser medidos", "Provou que o impulso nervoso se propaga de forma instantânea pelo corpo todo", "Demonstrou que a alma atua sobre o corpo por meio da glândula pineal", "Confirmou que as faculdades mentais têm sede em saliências específicas do crânio"], "feedback": "Até então supunha-se o impulso nervoso quase instantâneo. Helmholtz mediu sua velocidade (dezenas de metros por segundo), provando que os processos nervosos — e, por extensão, os mentais — ocorrem no tempo e são mensuráveis. Foi um passo crucial rumo à cronometria mental."}, {"q": "Os estudos sobre localização cerebral no século XIX, como os de Broca, contrastaram com a frenologia de Gall porque:", "correct": 1, "norm": "Finger, Origens da Neurociência (1994)", "opts": ["Confirmaram experimentalmente cada uma das faculdades que a frenologia havia postulado", "Basearam a localização em evidência clínica e anatômica, e não em saliências do crânio", "Negaram qualquer relação entre regiões do cérebro e funções psicológicas distintas", "Restringiram o estudo do cérebro à mensuração externa do tamanho da caixa craniana"], "feedback": "A frenologia de Gall inferia traços de caráter por saliências cranianas — pseudociência. Broca, ao correlacionar uma lesão cerebral específica à perda da fala, fundou a localização cerebral em bases clínicas e anatômicas rigorosas. A ideia de localização sobreviveu; o método frenológico, não."}, {"q": "Franz Brentano, contemporâneo de Wundt, propôs uma psicologia do ato cuja noção central era:", "correct": 2, "norm": "Brentano, Psicologia de um Ponto de Vista Empírico (1874)", "opts": ["A decomposição da consciência em sensações, imagens e sentimentos elementares", "A redução de todo fenômeno psíquico a reflexos condicionados observáveis", "A intencionalidade: todo ato psíquico é sempre dirigido a um objeto", "A mensuração logarítmica da relação entre o estímulo físico e a sensação"], "feedback": "Para Brentano, o que define o psíquico é a intencionalidade — todo ato (ver, julgar, desejar) refere-se a um objeto. Sua psicologia do ato (o processo de ver) opôs-se à psicologia do conteúdo de Wundt (o que é visto), e influenciaria a fenomenologia e a Gestalt."}, {"q": "O “método subtrativo” de Donders, importante para a psicologia experimental, propunha:", "correct": 3, "norm": "Donders, Sobre a Velocidade dos Processos Mentais (1868)", "opts": ["Subtrair os erros de medida para isolar a sensação verdadeira do participante", "Remover gradualmente os estímulos, um a um, até encontrar com precisão o limiar absoluto de percepção", "Decompor a consciência em seus elementos por meio da introspecção treinada", "Estimar a duração de um processo mental subtraindo tempos de reação de tarefas distintas"], "feedback": "Donders raciocinou que, se uma tarefa de escolha leva mais tempo que uma reação simples, a diferença mede a duração do processo mental adicional (discriminar, escolher). Essa cronometria mental, herdada da astronomia, tornou-se ferramenta central da psicologia experimental."}, {"q": "A chamada “equação pessoal”, que ajudou a despertar o interesse pelo tempo de reação, surgiu originalmente:", "correct": 0, "norm": "Boring, História da Psicologia Experimental (1950)", "opts": ["Na astronomia, ao constatar que observadores diferiam sistematicamente no registro de eventos", "Na medicina clínica, ao medir o tempo de recuperação dos pacientes após cirurgias de tipos diversos", "Na física, ao calcular a margem de erro dos instrumentos de medição da época", "Na filosofia, ao tentar quantificar a duração subjetiva da experiência consciente"], "feedback": "Astrônomos perceberam que observadores registravam a passagem de uma estrela em momentos ligeiramente diferentes — uma “equação pessoal” individual. O fenômeno revelou que a mente leva tempo para processar, inspirando os estudos de tempo de reação que Wundt incorporaria."}, {"q": "De modo geral, a contribuição da fisiologia alemã do século XIX para o surgimento da psicologia foi:", "correct": 1, "norm": "Schultz & Schultz, História da Psicologia Moderna (2016)", "opts": ["Oferecer uma teoria pronta da consciência que Wundt apenas precisou aplicar", "Fornecer o método experimental e o estudo dos órgãos dos sentidos e do sistema nervoso", "Demonstrar que os processos mentais não podem, em hipótese alguma, ser medidos com algum rigor", "Defender que a introspecção é o único caminho legítimo para conhecer a mente"], "feedback": "A fisiologia alemã (Müller, Helmholtz, Weber, Fechner) deu à psicologia nascente seu método de laboratório e o estudo rigoroso dos sentidos e do sistema nervoso. Wundt, fisiólogo de formação, transferiu essa cultura experimental para o estudo da própria experiência consciente."}]}, "3": {"label": "Nível 3 — Psicofísica e os primeiros métodos", "questions": [{"q": "A Lei de Weber estabelece que:", "correct": 1, "norm": "Weber, De Tactu (1834)", "opts": ["A sensação cresce proporcionalmente ao logaritmo da intensidade do estímulo físico", "A variação mínima perceptível de um estímulo é uma proporção constante de sua intensidade", "Todo estímulo, abaixo de um valor fixo e absoluto, jamais chega a ser percebido", "A intensidade da sensação é sempre diretamente igual à própria intensidade física do estímulo aplicado"], "feedback": "A Lei de Weber afirma que a menor diferença perceptível (ΔI) é uma fração constante do estímulo de partida (ΔI/I = k): quanto mais intenso o estímulo, maior o incremento necessário para se notar a mudança. A formulação logarítmica do distrator A é a Lei de Fechner."}, {"q": "A Lei de Fechner, derivada da de Weber, afirma que:", "correct": 2, "norm": "Fechner, Elementos de Psicofísica (1860)", "opts": ["A menor diferença perceptível corresponde a uma proporção constante da intensidade física do estímulo", "A sensação só ocorre quando o estímulo ultrapassa um limiar absoluto e fixo", "A intensidade da sensação cresce proporcionalmente ao logaritmo da intensidade do estímulo", "A relação entre estímulo e resposta independe por completo da intensidade inicial"], "feedback": "Fechner integrou matematicamente a Lei de Weber e chegou a S = k·log I: a sensação cresce com o logaritmo do estímulo, de modo que aumentos físicos cada vez maiores produzem ganhos sensoriais cada vez menores. A descrição em A é a Lei de Weber — a confusão entre as duas é clássica."}, {"q": "A “diferença apenas perceptível” (jnd), conceito-chave da psicofísica, é:", "correct": 0, "norm": "Fechner, Elementos de Psicofísica (1860)", "opts": ["A menor mudança em um estímulo capaz de ser detectada pelo observador", "O valor mínimo de estímulo necessário para que ele seja notado pela primeira vez", "O ponto em que o observador deixa de distinguir dois estímulos quaisquer entre si", "A intensidade física na qual a sensação atinge o seu valor máximo possível"], "feedback": "A jnd (just noticeable difference) é o menor incremento detectável em um estímulo — a unidade básica com que a psicofísica mede a sensibilidade. O distrator B descreve o limiar absoluto (e não o diferencial): são conceitos vizinhos e frequentemente confundidos."}, {"q": "O objetivo declarado de Fechner em sua psicofísica era:", "correct": 3, "norm": "Fechner, Elementos de Psicofísica (1860)", "opts": ["Construir testes capazes de medir e comparar de forma objetiva a inteligência entre os indivíduos", "Mapear quais regiões do cérebro são responsáveis por cada função mental", "Decompor a consciência em seus elementos por meio da introspecção rigorosa", "Estabelecer uma relação matemática exata entre o corpo (físico) e a mente (sensação)"], "feedback": "Fechner, movido por preocupações tanto científicas quanto filosóficas, buscava uma lei matemática que ligasse o mundo físico ao mundo mental — provar que a mente podia ser medida. Sua psicofísica deu à psicologia nascente a confiança de que o psíquico era quantificável."}, {"q": "Entre os métodos psicofísicos clássicos para determinar limiares está o método:", "correct": 2, "norm": "Fechner, Elementos de Psicofísica (1860)", "opts": ["Da associação livre, em que o participante diz tudo o que lhe ocorre à mente", "Da introspecção analítica de elementos treinada ao longo de muitas sessões", "Dos limites, em que o estímulo é aumentado ou diminuído até mudar a resposta", "Da subtração de tempos de reação entre tarefas de complexidade diferente"], "feedback": "Fechner sistematizou métodos como o dos limites, o dos estímulos constantes e o do ajustamento. No método dos limites, varia-se o estímulo em pequenos passos até o ponto em que a resposta do observador muda — localizando o limiar. Os distratores pertencem a outras tradições."}, {"q": "Hermann Ebbinghaus tornou-se pioneiro ao estudar experimentalmente:", "correct": 0, "norm": "Ebbinghaus, Sobre a Memória (1885)", "opts": ["A memória, usando sílabas sem sentido para controlar a familiaridade do material", "A percepção de movimento aparente entre estímulos luminosos apresentados em sequência", "As diferenças individuais de inteligência por meio de medidas antropométricas", "Os reflexos condicionados em animais submetidos a pareamentos de estímulos"], "feedback": "Ebbinghaus inventou as sílabas sem sentido (como “WID”, “ZOF”) para estudar a memória com material novo e controlado, usando a si mesmo como participante. Foi a primeira investigação experimental rigorosa de um processo mental superior — território que Wundt julgava fora do laboratório."}, {"q": "A “curva do esquecimento” de Ebbinghaus demonstrou que:", "correct": 1, "norm": "Ebbinghaus, Sobre a Memória (1885)", "opts": ["O material aprendido se mantém estável e praticamente intacto ao longo do tempo", "O esquecimento é rápido logo após a aprendizagem e depois desacelera", "A memória melhora espontaneamente nas horas seguintes ao término do estudo", "O esquecimento ocorre em ritmo constante e linear desde o primeiro instante"], "feedback": "Ebbinghaus mostrou que a retenção cai abruptamente nas primeiras horas e dias após a aprendizagem e depois se estabiliza num patamar — a curva do esquecimento. Mediu isso pelo método da economia, comparando o esforço para reaprender uma lista já estudada."}, {"q": "O “método da economia” (savings), criado por Ebbinghaus, media a memória por meio:", "correct": 2, "norm": "Ebbinghaus, Sobre a Memória (1885)", "opts": ["Do número de erros cometidos ao tentar reconhecer itens vistos anteriormente", "Do tempo de reação para responder a cada item de uma lista de palavras", "Da redução no esforço necessário para reaprender um material já estudado antes", "Da quantidade de itens corretamente evocados imediatamente após a apresentação"], "feedback": "No método da economia, Ebbinghaus reaprendia uma lista e media quanto tempo (ou quantas repetições) economizava em relação à primeira vez. Mesmo material aparentemente “esquecido” exigia menos esforço para ser reaprendido — revelando uma retenção que o simples recordar não captava."}, {"q": "O limiar absoluto difere do limiar diferencial porque o absoluto refere-se:", "correct": 0, "norm": "Fechner, Elementos de Psicofísica (1860)", "opts": ["À menor intensidade de um estímulo capaz de ser detectada em metade das vezes", "À menor diferença entre dois estímulos capaz de ser percebida pelo observador", "Ao ponto em que a sensação atinge sua intensidade máxima e satura por completo", "À proporção constante entre o incremento do estímulo e a sua intensidade inicial"], "feedback": "O limiar absoluto é a intensidade mínima detectável de um estímulo (a vela mais fraca visível no escuro); o diferencial é a menor diferença perceptível entre dois estímulos (a jnd). Confundir os dois é um erro frequente — o absoluto trata de detectar; o diferencial, de discriminar."}, {"q": "A importância histórica da psicofísica para a psicologia foi, sobretudo:", "correct": 3, "norm": "Schultz & Schultz, História da Psicologia Moderna (2016)", "opts": ["Demonstrar que o comportamento observável é moldado de forma exclusiva pelo ambiente externo ao organismo", "Provar que a introspecção é o único método capaz de acessar a vida mental", "Mapear as faculdades mentais às diferentes saliências da superfície do crânio", "Mostrar que fenômenos mentais podem ser medidos, abrindo caminho à psicologia experimental"], "feedback": "Ao expressar a relação entre estímulo e sensação em fórmulas, a psicofísica provou que o mental podia ser medido com rigor — refutando na prática a objeção de Kant e fornecendo a Wundt a confiança e as ferramentas para fundar a psicologia experimental."}]}, "4": {"label": "Nível 4 — Wundt em detalhe e os outros fundadores", "questions": [{"q": "O sistema teórico de Wundt é mais corretamente designado como:", "correct": 0, "norm": "Blumenthal, A Reapreciação de Wilhelm Wundt (1975)", "opts": ["Voluntarismo, pela ênfase na vontade e na atividade organizadora da mente", "Estruturalismo, pela busca dos elementos básicos que compõem a consciência", "Funcionalismo, por priorizar a utilidade adaptativa dos processos mentais", "Associacionismo, por reduzir a mente à combinação passiva de ideias simples"], "feedback": "Diferente do que muitos manuais repetem, o sistema de Wundt chama-se voluntarismo: enfatizava a vontade e a capacidade da mente de organizar ativamente seus conteúdos (apercepção). O estruturalismo, com que Wundt é frequentemente confundido, é o sistema de seu aluno Titchener."}, {"q": "Em Wundt, a “apercepção” distingue-se da percepção simples por designar:", "correct": 1, "norm": "Wundt, Princípios de Psicologia Fisiológica (1874)", "opts": ["A entrada passiva e automática de sensações no campo da consciência", "O processo ativo pelo qual a mente foca e organiza conteúdos numa síntese criativa", "A combinação mecânica de ideias por simples contiguidade e semelhança", "A resposta reflexa, automática e involuntária a um estímulo presente no ambiente externo ao organismo"], "feedback": "Para Wundt, perceber é o conteúdo entrar no campo da consciência; aperceber é a mente atender ativamente a esse conteúdo, organizando-o numa “síntese criativa” em que o todo é mais que a soma das partes. Essa ênfase na atividade mental é o coração do voluntarismo."}, {"q": "Wundt sustentava que os processos mentais superiores (linguagem, pensamento, cultura) deveriam ser estudados:", "correct": 2, "norm": "Wundt, Psicologia dos Povos (1900–1920)", "opts": ["Pelo mesmo método de introspecção de laboratório usado para as sensações", "Pela medição do tempo de reação em tarefas de complexidade crescente", "Pela Psicologia dos Povos (Völkerpsychologie), por análise histórico-cultural", "Pela observação controlada do comportamento de animais em situações experimentais"], "feedback": "Wundt reservava o laboratório aos processos mais simples (sensação, atenção, tempo de reação) e dedicou os últimos vinte anos à Völkerpsychologie — dez volumes sobre linguagem, mito e costume. Para ele, os processos superiores exigiam método histórico-cultural, não introspecção experimental."}, {"q": "Sobre o uso da introspecção por Wundt, é historicamente mais preciso afirmar que ele:", "correct": 0, "norm": "Danziger, A História da Introspecção Reconsiderada (1980)", "opts": ["A restringia a relatos simples e controlados, atrelados a medidas objetivas", "A considerava o único método válido para toda e qualquer questão psicológica", "A empregava para análises detalhadas e qualitativas de imagens e sentimentos", "A rejeitava por completo, baseando-se apenas em medidas fisiológicas externas"], "feedback": "A introspecção wundtiana era enxuta: julgamentos simples (presente/ausente, mais forte/mais fraco) atrelados a estímulos e tempos de reação controlados. A introspecção analítica, longa e qualitativa, de descrição detalhada da experiência, foi obra de Titchener — não de Wundt."}, {"q": "Os estudos de Ebbinghaus sobre a memória foram historicamente relevantes também porque:", "correct": 1, "norm": "Ebbinghaus, Sobre a Memória (1885)", "opts": ["Confirmaram plenamente a tese de Wundt de que o pensamento exige um método histórico-cultural", "Refutaram, na prática, a ideia de que processos superiores escapam ao laboratório", "Demonstraram que a memória depende exclusivamente de reforços do ambiente", "Provaram que as diferenças individuais de memória são totalmente hereditárias"], "feedback": "Wundt achava que processos superiores como a memória não se prestavam ao experimento de laboratório. Ebbinghaus provou o contrário, estudando a memória de forma rigorosamente experimental — um marco que abriu caminho para a psicologia cognitiva muito mais tarde."}, {"q": "Francis Galton, primo de Darwin, é lembrado na história da psicologia por:", "correct": 2, "norm": "Galton, O Gênio Hereditário (1869)", "opts": ["Fundar o primeiro laboratório de psicologia experimental do mundo na Inglaterra do período vitoriano", "Formular as leis matemáticas que relacionam o estímulo físico e a sensação", "Iniciar o estudo das diferenças individuais, a medida mental e a estatística da correlação", "Estabelecer a doutrina das energias específicas dos diferentes nervos sensoriais"], "feedback": "Galton inaugurou o estudo sistemático das diferenças individuais, criou testes mentais e laboratórios antropométricos e desenvolveu ideias estatísticas (como a correlação). Cabe lembrar criticamente que também cunhou e promoveu a eugenia, com graves consequências históricas."}, {"q": "James McKeen Cattell teve papel singular na história da disciplina porque:", "correct": 3, "norm": "Sokal, Psicologia em Cattell (1980)", "opts": ["Permaneceu fiel ao voluntarismo de Wundt, recusando qualquer estudo aplicado", "Rejeitou por princípio toda a mensuração mental, por considerá-la incompatível com o método da introspecção", "Fundou o estruturalismo americano em oposição direta às ideias de seu mentor", "Foi aluno de Wundt, cunhou o termo “teste mental” e migrou para o estudo das diferenças individuais"], "feedback": "Cattell estudou com Wundt, mas afastou-se do mestre: cunhou a expressão “teste mental” (1890) e dedicou-se às diferenças individuais e à psicologia aplicada, na linha de Galton. Tornou-se figura central da psicologia americana, mais próxima do funcionalismo que do voluntarismo."}, {"q": "Granville Stanley Hall ocupa lugar de destaque na institucionalização da psicologia por ter:", "correct": 0, "norm": "Schultz & Schultz, História da Psicologia Moderna (2016)", "opts": ["Fundado a Associação Americana de Psicologia e impulsionado os laboratórios nos EUA", "Escrito e publicado o primeiro grande tratado sistemático de psicologia em toda a América do Norte", "Formulado a teoria da intencionalidade como marca distintiva do psíquico", "Criado as sílabas sem sentido para o estudo experimental rigoroso da memória"], "feedback": "Hall, um dos primeiros doutores em psicologia dos EUA, fundou a Associação Americana de Psicologia (1892), foi seu primeiro presidente e impulsionou laboratórios e periódicos. Foi um grande organizador institucional da disciplina americana — papel distinto do de James, Brentano ou Ebbinghaus."}, {"q": "Embora aluno de Wundt, Edward Titchener afastou-se do mestre ao:", "correct": 2, "norm": "Boring, História da Psicologia Experimental (1950)", "opts": ["Abandonar a introspecção em favor do estudo do comportamento observável", "Defender que a psicologia deveria priorizar a aplicação prática e a adaptação", "Criar o estruturalismo, centrado na análise dos elementos da consciência", "Substituir o experimento de laboratório pela análise histórico-cultural dos povos"], "feedback": "Titchener levou para Cornell uma versão própria — o estruturalismo —, voltada a decompor a consciência em elementos por introspecção analítica. Apesar de invocar Wundt, distanciou-se do voluntarismo do mestre: onde Wundt via síntese ativa, Titchener via elementos a catalogar."}, {"q": "Apercepção, diferenças individuais e teste mental associam-se, respectivamente, a:", "correct": 3, "norm": "Síntese dos fundadores da psicologia", "opts": ["Galton, Cattell e Wundt, nessa exata ordem de correspondência entre nome e conceito", "Cattell, Wundt e Galton, nessa exata ordem de correspondência entre nome e conceito", "Wundt, Cattell e Galton, nessa exata ordem de correspondência entre nome e conceito", "Wundt, Galton e Cattell, nessa exata ordem de correspondência entre nome e conceito"], "feedback": "A apercepção é conceito central do voluntarismo de Wundt; o estudo das diferenças individuais é a marca de Galton; o termo “teste mental” foi cunhado por Cattell. Mapear corretamente autor e contribuição é o que distingue um repertório histórico sólido."}]}, "5": {"label": "Nível 5 — Distinções e mitos historiográficos", "questions": [{"q": "Um dos mitos mais difundidos nos manuais é o de que Wundt teria sido estruturalista. A correção historiográfica é que:", "correct": 3, "norm": "Blumenthal, A Reapreciação de Wilhelm Wundt (1975)", "opts": ["Wundt teria, de fato, fundado o estruturalismo, que apenas mudou de nome com os seus seguidores", "Wundt e Titchener sustentavam exatamente o mesmo sistema, sem divergência relevante", "O estruturalismo foi criado por Brentano e só depois atribuído por engano a Wundt", "O estruturalismo é obra de Titchener; o sistema de Wundt é o voluntarismo, bem distinto"], "feedback": "Historiadores como Blumenthal e Danziger mostraram que o rótulo de “estruturalista” aplicado a Wundt é um equívoco transmitido por manuais. O estruturalismo é o sistema de Titchener; Wundt era voluntarista e criticava o elementismo puro — sua ênfase recaía na atividade organizadora da mente."}, {"q": "Sobre a introspecção, a distinção historicamente correta entre Wundt e Titchener é que:", "correct": 0, "norm": "Danziger, A História da Introspecção Reconsiderada (1980)", "opts": ["Wundt usava relatos simples ligados a medidas objetivas; Titchener, descrições analíticas detalhadas", "Wundt fazia introspecção qualitativa longa; Titchener apenas media tempos de reação", "Ambos empregavam exatamente o mesmo procedimento, sem qualquer diferença de método", "Wundt rejeitava toda e qualquer introspecção; Titchener apenas a considerava um método secundário e menor"], "feedback": "A introspecção de Wundt era contida: julgamentos simples atados a estímulos e medidas objetivas. Titchener radicalizou o método em descrições analíticas, longas e qualitativas dos elementos da experiência. Atribuir a introspecção titcheneriana a Wundt é a raiz do mito estruturalista."}, {"q": "A afirmação de que Wundt criou “o primeiro laboratório de psicologia” deve ser matizada porque:", "correct": 1, "norm": "Boring, História da Psicologia Experimental (1950)", "opts": ["Na verdade, o primeiro laboratório foi o de Fechner, montado décadas antes em Leipzig", "Houve espaços anteriores de demonstração e ensino; o de Wundt foi o primeiro formal e produtivo", "O laboratório de Wundt só se dedicava à fisiologia, e nunca a questões psicológicas", "James teria fundado em Harvard, já em 1875, o primeiro laboratório de pesquisa original de todo o mundo"], "feedback": "Existiram espaços anteriores de demonstração — James montou uma sala de ensino em Harvard por volta de 1875. O mérito do laboratório de Wundt (1879) é ter sido o primeiro formalmente dedicado à pesquisa original sistemática, com programa, alunos e publicações próprias."}, {"q": "A diferença essencial entre a psicologia de Wundt e a de Brentano costuma ser resumida como:", "correct": 2, "norm": "Brentano, Psicologia de um Ponto de Vista Empírico (1874)", "opts": ["Wundt estudava o ato psíquico; Brentano, o conteúdo concreto da consciência humana", "Ambos defendiam uma psicologia do comportamento, divergindo somente quanto ao método empregado", "Wundt focava o conteúdo da consciência; Brentano, o ato dirigido a um objeto", "Wundt rejeitava o experimento; Brentano, ao contrário, fundou o laboratório experimental moderno alemão"], "feedback": "É a oposição entre psicologia do conteúdo e psicologia do ato: Wundt analisava o que aparece na consciência (a cor vista, o som ouvido); Brentano, o ato de visar um objeto (o ver, o julgar). A intencionalidade de Brentano influenciaria a fenomenologia e a Gestalt — não a tradição wundtiana."}, {"q": "Quanto à autoria das leis psicofísicas, a atribuição correta é que:", "correct": 0, "norm": "Fechner, Elementos de Psicofísica (1860)", "opts": ["Weber formulou a relação da diferença perceptível; Fechner derivou dela a lei logarítmica", "Fechner teria descoberto a proporção constante, e Weber a teria transformado na fórmula logarítmica", "Ambas as leis foram formuladas por Wundt e apenas batizadas com nomes anteriores", "Weber e Fechner chegaram, de forma independente, exatamente à mesma equação final"], "feedback": "Weber, fisiólogo, descobriu empiricamente que a diferença perceptível é proporção constante do estímulo (ΔI/I = k). Fechner, partindo daí, derivou matematicamente a lei logarítmica (S = k·log I). Inverter os papéis dos dois é um erro recorrente em provas."}, {"q": "Galton e Wundt representam, na história da psicologia, abordagens praticamente opostas porque:", "correct": 2, "norm": "Schultz & Schultz, História da Psicologia Moderna (2016)", "opts": ["Ambos buscavam, de modos distintos, as leis gerais e universais da mente humana", "Galton estudava processos gerais em laboratório; Wundt, as diferenças entre indivíduos", "Wundt buscava leis gerais da consciência; Galton, as diferenças entre os indivíduos", "Os dois se dedicaram exclusivamente à mensuração das sensações e dos limiares"], "feedback": "Wundt procurava as leis gerais da mente, comuns a todos (o que torna “a” consciência possível). Galton interessava-se justamente pelo oposto: o que distingue um indivíduo de outro. Essas duas tradições — a experimental geral e a diferencial — marcariam rumos distintos da psicologia."}, {"q": "A teoria da evolução de Darwin influenciou profundamente a psicologia ao:", "correct": 3, "norm": "Darwin, A Origem das Espécies (1859)", "opts": ["Fornecer a Wundt o próprio método introspectivo que ele viria a adotar em seu laboratório de Leipzig", "Demonstrar que a mente humana difere em espécie, e não em grau, da mente animal", "Negar qualquer continuidade entre o psiquismo humano e o dos demais animais", "Sugerir a continuidade entre humanos e animais e valorizar a função adaptativa do psiquismo"], "feedback": "Darwin abriu caminho para a psicologia comparada e para o funcionalismo: se há continuidade entre as espécies, estudar mentes animais ilumina a humana, e processos mentais passam a ser vistos por sua utilidade adaptativa. Influenciou diretamente Galton, a psicologia animal e o funcionalismo americano."}, {"q": "A historiografia tradicional da psicologia tem sido criticada, entre outras razões, por:", "correct": 0, "norm": "Furumoto, Repensando a História da Psicologia (1989)", "opts": ["Apagar a contribuição de mulheres pioneiras barradas pelas instituições da época", "Exagerar o papel das condições sociais em detrimento das ideias dos grandes autores", "Atribuir importância excessiva ao laboratório de Wundt e ao ano de 1879", "Ignorar por completo as raízes filosóficas e fisiológicas da disciplina"], "feedback": "Pesquisas mais recentes apontam que a história tradicional, centrada em “grandes homens”, apagou mulheres pioneiras — como Mary Calkins, barrada do doutorado em Harvard, e Margaret Washburn, a primeira mulher doutora em psicologia. Resgatar essas trajetórias corrige distorções importantes."}, {"q": "Um pesquisador apresenta sons cada vez mais intensos e pede que o ouvinte avise quando perceber a diferença, registrando a proporção entre incremento e intensidade. Ele investiga:", "correct": 2, "norm": "Weber, De Tactu (1834)", "opts": ["O limiar absoluto, ou seja, a menor intensidade sonora capaz de ser ouvida", "A curva do esquecimento aplicada à modalidade auditiva dos estímulos", "A Lei de Weber, medindo a diferença perceptível como proporção do estímulo", "A velocidade de propagação do impulso nervoso ao longo das vias auditivas"], "feedback": "Medir a diferença mínima perceptível como proporção da intensidade do estímulo é exatamente o procedimento que revela a Lei de Weber (ΔI/I = k). Trata-se do limiar diferencial — distinto do absoluto, que mediria o som mais fraco audível."}, {"q": "Distinguir “experiência imediata” de “experiência mediata”, em Wundt, serve para:", "correct": 1, "norm": "Wundt, Princípios de Psicologia Fisiológica (1874)", "opts": ["Separar a memória de curto prazo da memória de longo prazo no laboratório", "Delimitar o objeto da psicologia (a vivência) frente ao das ciências naturais (o mundo físico)", "Diferenciar a percepção consciente dos processos inconscientes recalcados", "Distinguir o tempo de uma reação simples do tempo de uma reação de escolha bem mais complexa e demorada"], "feedback": "Para Wundt, as ciências naturais tratam da experiência mediata — o mundo físico inferido a partir da vivência. A psicologia estuda a experiência imediata: a consciência tal como é vivida, antes de interpretá-la como objeto externo. Essa distinção define o objeto próprio da nova ciência."}]}, "6": {"label": "Nível 6 — Casos, métodos e historiografia", "questions": [{"q": "Um pesquisador mede, para diferentes pesos de base, o menor acréscimo que o participante consegue notar, e encontra sempre a mesma proporção. O resultado ilustra:", "correct": 0, "norm": "Weber, De Tactu (1834)", "opts": ["A Lei de Weber, com a diferença perceptível como fração constante do estímulo", "A Lei de Fechner, com a sensação crescendo conforme o logaritmo do estímulo", "O limiar absoluto, isto é, o menor peso que é detectável mesmo na ausência de comparação", "O método da economia, que mede a retenção pela facilidade de reaprendizagem"], "feedback": "Encontrar uma proporção constante entre o incremento perceptível e o peso de base é a assinatura empírica da Lei de Weber. A Lei de Fechner (logarítmica) é o passo matemático seguinte, derivado dessa observação — mas o dado bruto descrito aqui é weberiano."}, {"q": "Um experimentador compara o tempo de uma reação simples a uma luz com o tempo de uma reação que exige escolher entre duas luzes, e atribui a diferença à duração do processo de escolha. Ele aplica:", "correct": 2, "norm": "Donders, Sobre a Velocidade dos Processos Mentais (1868)", "opts": ["O método dos limites, próprio da psicofísica clássica de Fechner e seus seguidores", "A introspecção analítica de elementos, à maneira proposta por Titchener em Cornell", "O método subtrativo de Donders, base da cronometria mental", "A Psicologia dos Povos, voltada à análise histórico-cultural dos processos superiores"], "feedback": "Inferir a duração de um processo mental (a escolha) pela diferença entre dois tempos de reação é exatamente a lógica subtrativa de Donders — a cronometria mental. O método, herdado da astronomia, tornou-se ferramenta central da psicologia experimental nascente."}, {"q": "Um estudante memoriza listas de itens artificiais e novos e mede quanto reaprende mais rápido dias depois. Metodologicamente, ele segue a tradição de:", "correct": 3, "norm": "Ebbinghaus, Sobre a Memória (1885)", "opts": ["Galton, no estudo antropométrico das diferenças individuais entre as pessoas", "Wundt, na análise da apercepção e da síntese criativa da consciência", "Brentano, na descrição dos atos psíquicos dirigidos a seus objetos intencionais", "Ebbinghaus, no estudo experimental da memória com material novo e controlado"], "feedback": "Material artificial e novo (para controlar a familiaridade) e a medida pela facilidade de reaprender (método da economia) são as marcas registradas de Ebbinghaus. Foi ele quem demonstrou que a memória — um processo superior — podia ser estudada em laboratório."}, {"q": "Na historiografia da psicologia, a perspectiva do “Zeitgeist” (espírito da época), defendida por Boring, sustenta que:", "correct": 0, "norm": "Boring, História da Psicologia Experimental (1950)", "opts": ["As descobertas dependem do clima intelectual da época, e não apenas de gênios isolados", "A história avança exclusivamente pela ação de grandes indivíduos excepcionais", "As ideias científicas surgem ao acaso, sem relação com o seu contexto histórico", "O progresso da ciência é totalmente independente das condições sociais de cada período"], "feedback": "A perspectiva naturalista (ou do Zeitgeist) de Boring propõe que descobertas amadurecem quando o clima intelectual está pronto — o que explica descobertas simultâneas e independentes. Opõe-se à visão personalista, centrada no gênio isolado. As duas leituras coexistem na história da disciplina."}, {"q": "O ano de 1879 é tomado como marco fundador sobretudo porque, naquele momento, a psicologia experimental:", "correct": 2, "norm": "Schultz & Schultz, História da Psicologia Moderna (2016)", "opts": ["Foi reconhecida oficialmente como ciência por todas as universidades europeias", "Teve sua primeira lei matemática formulada, ligando estímulo e sensação", "Ganhou um laboratório próprio, com programa de pesquisa, alunos e continuidade", "Produziu o primeiro tratado sistemático sobre os processos mentais superiores"], "feedback": "1879 simboliza a institucionalização: um espaço dedicado exclusivamente à pesquisa psicológica, com método, formação de discípulos e produção continuada. Não foi o primeiro experimento psicológico da história — foi o início da psicologia como empreendimento organizado e autônomo."}, {"q": "Para difundir os resultados de seu laboratório, Wundt fundou, em 1881, um veículo decisivo:", "correct": 1, "norm": "Boring, História da Psicologia Experimental (1950)", "opts": ["A Associação Americana de Psicologia, primeira sociedade científica da área", "O periódico Estudos Filosóficos (Philosophische Studien), para publicar as pesquisas do laboratório", "O primeiro manual universitário de psicologia experimental adotado no mundo", "O laboratório antropométrico de Galton, voltado à mensuração sistemática das diferenças individuais entre as pessoas"], "feedback": "Wundt criou o periódico Philosophische Studien (1881) para divulgar a produção de seu laboratório — um dos elementos que consolidaram a psicologia como ciência institucionalizada, ao lado do espaço de pesquisa e da formação de discípulos que espalhariam o modelo pelo mundo."}, {"q": "A rápida difusão internacional da psicologia experimental, após Leipzig, deveu-se em grande parte ao fato de que:", "correct": 0, "norm": "Schultz & Schultz, História da Psicologia Moderna (2016)", "opts": ["Os muitos alunos estrangeiros de Wundt voltaram a seus países e fundaram laboratórios", "A psicologia foi imposta por decreto às universidades de todo o mundo ocidental", "Não havia, em nenhum outro país, qualquer tradição filosófica ou fisiológica anterior", "O método de Wundt dispensava formação prévia, podendo ser aplicado por leigos"], "feedback": "Wundt formou centenas de alunos, muitos deles estrangeiros (como Titchener, Cattell, Hall) que, ao retornar, montaram laboratórios e formaram novos pesquisadores. Essa rede de discípulos foi o principal motor da expansão internacional da psicologia experimental."}, {"q": "Mary Whiton Calkins é uma figura importante e emblemática na história da psicologia porque:", "correct": 3, "norm": "Furumoto, Mary Whiton Calkins (1979)", "opts": ["Foi a primeira mulher a receber, sem qualquer obstáculo, o título de doutora em psicologia", "Fundou o estruturalismo americano em oposição às ideias de seu antigo professor", "Formulou as leis psicofísicas que relacionam o estímulo físico e a sensação humana", "Completou os requisitos do doutorado em Harvard, que lhe foi negado, e presidiu a APA"], "feedback": "Calkins concluiu todos os requisitos do doutorado em Harvard, mas a universidade recusou-se a conceder o título a uma mulher. Ainda assim, desenvolveu a técnica dos pares associados e a psicologia do self, e tornou-se a primeira mulher a presidir a Associação Americana de Psicologia (1905)."}, {"q": "A leitura crítica contemporânea da história da psicologia argumenta que rotular tradições como “escolas” fechadas:", "correct": 1, "norm": "Leahey, Uma História da Psicologia (2018)", "opts": ["Reflete com total fidelidade como os próprios autores da época se viam e se organizavam", "Simplifica em excesso, pois há sobreposições, divergências internas e fronteiras móveis", "É a única forma rigorosamente científica de organizar o passado da disciplina", "Foi uma invenção recente, sem qualquer base nos debates do início do século vinte"], "feedback": "Categorias como “estruturalismo” e “funcionalismo” ajudam a organizar a história, mas simplificam: havia divergências internas, autores que transitavam entre posições e fronteiras pouco nítidas. Boa parte desses rótulos foi construída retrospectivamente — útil como mapa, arriscada como retrato fiel."}, {"q": "Síntese final: a lei logarítmica da sensação, o primeiro laboratório experimental e o estudo da memória por sílabas sem sentido devem-se, respectivamente, a:", "correct": 2, "norm": "Síntese da história e origens da psicologia", "opts": ["Wundt, Ebbinghaus e Fechner, nessa ordem de correspondência entre nome e contribuição", "Ebbinghaus, Fechner e Wundt, nessa ordem de correspondência entre nome e contribuição", "Fechner, Wundt e Ebbinghaus, nessa ordem de correspondência entre nome e contribuição", "Fechner, Ebbinghaus e Wundt, nessa ordem de correspondência entre nome e contribuição"], "feedback": "A lei logarítmica é de Fechner; o primeiro laboratório formal, de Wundt (1879); o estudo da memória com sílabas sem sentido, de Ebbinghaus. Os três, em diálogo com a fisiologia e a filosofia, converteram a antiga reflexão sobre a alma na nova ciência experimental."}]}};
+const LEVEL_DESC = {"1":"Fundamentos e classificação","2":"Semiologia das funções psíquicas","3":"Transtornos do humor","4":"Ansiedade, TOC e trauma","5":"Espectro psicótico","6":"Personalidade e síntese"};
+const MAX_LEVEL = 6;
+let unlocked = {"1":true,"2":false,"3":false,"4":false,"5":false,"6":false};
+let completed = {"1":false,"2":false,"3":false,"4":false,"5":false,"6":false};
+const SAVE_KEY = "pq_historia_v1";
+function salvarProgresso(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({c:completed})); }catch(e){} }
+(function(){ try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(s&&s.c){ for(const k in completed){ if(s.c[k]){ completed[k]=true; unlocked[k]=true; const n=(+k)+1; if(n<=MAX_LEVEL) unlocked[n]=true; } } } }catch(e){} })();
+let state = { currentLevel: null, currentQ: 0, score: 0, answered: false, lastPassed: false };
+
+function startLevel(lvl) {
+  if (!LEVELS[lvl] || !unlocked[lvl]) return;
+  state.currentLevel = lvl; state.currentQ = 0; state.score = 0; state.answered = false;
+  document.getElementById('level-select').style.display = 'none';
+  document.getElementById('completion-banner').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('quiz-level-label').textContent = `Nível ${lvl}`;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const level = LEVELS[state.currentLevel];
+  const q = level.questions[state.currentQ];
+  const total = level.questions.length;
+  state.answered = false;
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('question-counter').textContent = `Pergunta ${state.currentQ + 1} de ${total}`;
+  document.getElementById('progress-fill').style.width = `${(state.currentQ / total) * 100}%`;
+  document.getElementById('question-text').textContent = q.q;
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(i, btn);
+    list.appendChild(btn);
+  });
+}
+
+function selectOption(idx, btn) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = LEVELS[state.currentLevel].questions[state.currentQ];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+  const feedbackBox = document.getElementById('feedback-box');
+  if (idx === q.correct) {
+    state.score++;
+    btn.classList.add('correct');
+    feedbackBox.className = 'feedback-box correct';
+    document.getElementById('feedback-label').textContent = '✓ Correto';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('reveal-correct');
+    feedbackBox.className = 'feedback-box wrong';
+    document.getElementById('feedback-label').textContent = '✗ Incorreto';
+  }
+  const normHtml = q.norm ? `<span class="feedback-norm">📌 Base: ${q.norm}</span>` : '';
+  document.getElementById('feedback-text').innerHTML = q.feedback + normHtml;
+  feedbackBox.style.display = 'block';
+  const nextBtn = document.getElementById('next-btn');
+  const isLast = state.currentQ === LEVELS[state.currentLevel].questions.length - 1;
+  nextBtn.textContent = isLast ? 'Ver resultado →' : 'Próxima pergunta →';
+  nextBtn.style.display = 'block';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= LEVELS[state.currentLevel].questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const lvl = state.currentLevel;
+  const total = LEVELS[lvl].questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  const passed = pct >= PASS;
+  state.lastPassed = passed;
+  document.getElementById('result-score').textContent = `${state.score}/${total}`;
+  document.getElementById('result-score-label').textContent = `${pct}% de acerto`;
+  let emoji, title, msg;
+  if (pct === 100) { emoji = '🏆'; title = 'Perfeito!'; msg = 'Gabaritou — de Fechner a Wundt, as origens da psicologia no lugar certo.'; }
+  else if (pct >= PASS) { emoji = '🎯'; title = 'Aprovado!'; msg = 'Sólido. Revise os itens que escaparam e siga em frente com confiança.'; }
+  else { emoji = '📖'; title = 'Revisar antes de continuar'; msg = `Abaixo de ${PASS}%. Revise o conteúdo deste nível e tente novamente — é preciso ${PASS}% para desbloquear o próximo.`; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-message').textContent = msg;
+
+  if (passed) {
+    completed[lvl] = true;
+    if (lvl < MAX_LEVEL) unlocked[lvl + 1] = true;
+    salvarProgresso();
+  }
+  const nextBtn = document.getElementById('next-level-btn');
+  if (lvl >= MAX_LEVEL) {
+    nextBtn.textContent = passed ? 'Módulo concluído ✓' : 'Refazer para concluir';
+    nextBtn.disabled = passed;
+  } else {
+    nextBtn.textContent = 'Próximo nível →';
+    nextBtn.disabled = !passed;
+  }
+  updateLevelCards();
+}
+
+function updateLevelCards() {
+  for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+    const card = document.getElementById('card-' + lvl);
+    const status = document.getElementById('status-' + lvl);
+    card.classList.remove('completed', 'locked');
+    card.onclick = null;
+    if (completed[lvl]) {
+      card.classList.add('completed');
+      status.className = 'level-status done';
+      status.textContent = '✓ Concluído';
+      card.onclick = () => startLevel(lvl);
+    } else if (unlocked[lvl]) {
+      status.className = 'level-status available';
+      status.textContent = 'Disponível';
+      card.onclick = () => startLevel(lvl);
+    } else {
+      card.classList.add('locked');
+      status.className = 'level-status locked-txt';
+      status.textContent = '🔒 Bloqueado';
+    }
+  }
+}
+
+function retryLevel() { startLevel(state.currentLevel); }
+
+function goNextLevel() {
+  const next = state.currentLevel + 1;
+  if (next <= MAX_LEVEL && unlocked[next]) startLevel(next);
+  else backToMenu();
+}
+
+function backToMenu() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('level-select').style.display = 'block';
+  updateLevelCards();
+  const allDone = Object.keys(completed).every(k => completed[k]);
+  document.getElementById('completion-banner').style.display = allDone ? 'block' : 'none';
+}
+
+function aplicarAcesso() {
+  if (MODO === "demo" && !GRATIS_NA_DEMO) {
+    document.getElementById('level-select').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('paywall').style.display = 'block';
+    var btn = document.getElementById('btn-venda');
+    if (LINK_VENDA && LINK_VENDA !== "#") {
+      btn.setAttribute('href', LINK_VENDA);
+    } else {
+      btn.style.opacity = '.55';
+      btn.style.cursor = 'not-allowed';
+      btn.onclick = function (e) { e.preventDefault(); };
+      document.getElementById('aviso-link').style.display = 'block';
+    }
+  }
+}
+aplicarAcesso();
+updateLevelCards();
+</script>
+<footer style="width:100%; max-width:720px; text-align:center; margin-top:40px; padding-top:18px; border-top:1px solid var(--border); font-size:12px; color:var(--text-dimmer); line-height:1.6;">
+  Claudio Marinho de Albuquerque · CRP-02/20303
+</footer>
+</body>
+</html>
