@@ -3,7 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Humanismo e ACP — Rogers, Maslow e a Tradição Experiencial</title>
+  <meta name="description" content="Humanismo e ACP: 60 questões com feedback explicativo. Para estudantes de psicologia, concursos e estudo continuado em PT-BR.">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PsicoQuiz">
+  <meta property="og:title" content="PsicoQuiz · Humanismo e ACP">
+  <meta property="og:description" content="Humanismo e ACP: 60 questões com feedback explicativo. Para estudantes de psicologia, concursos e estudo continuado em PT-BR.">
+  <meta property="og:image" content="https://acesso-aluno-9fk3.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://acesso-aluno-9fk3.vercel.app/quiz_humanismo.html">
+  <meta property="og:locale" content="pt_BR">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PsicoQuiz · Humanismo e ACP">
+  <meta name="twitter:description" content="Humanismo e ACP: 60 questões com feedback explicativo. Para estudantes de psicologia, concursos e estudo continuado em PT-BR.">
+  <meta name="twitter:image" content="https://acesso-aluno-9fk3.vercel.app/og-image.png">
+
+  <title>Quiz Humanismo e ACP — Rogers, Maslow e a Tradição Experiencial</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -195,6 +214,7 @@
     <div class="result-actions">
       <button class="btn-outline" onclick="retryLevel()">Tentar novamente</button>
       <button class="btn-primary" id="next-level-btn" onclick="goNextLevel()">Próximo nível →</button>
+      <button class="btn-outline" id="share-btn" onclick="compartilharResultado()" style="display:none; margin-top:12px;">📤 Compartilhar resultado</button>
     </div>
   </div>
 </div>
@@ -289,6 +309,7 @@ function nextQuestion() {
 function showResult() {
   document.getElementById('quiz-screen').style.display = 'none';
   document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('share-btn').style.display = 'inline-block';
   const lvl = state.currentLevel;
   const total = LEVELS[lvl].questions.length;
   const pct = Math.round((state.score / total) * 100);
@@ -379,6 +400,35 @@ function aplicarAcesso() {
 }
 aplicarAcesso();
 updateLevelCards();
+
+/* ===== COMPARTILHAR RESULTADO ===== */
+const MODULO_NOME = "Humanismo e ACP";
+const URL_SHARE = "https://psico-quiz-six.vercel.app";
+async function compartilharResultado() {
+  if (!state || !state.currentLevel) return;
+  const lvl = state.currentLevel;
+  const total = LEVELS[lvl].questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  const texto = `🧠 Acertei ${state.score}/${total} (${pct}%) em ${MODULO_NOME} (Nível ${lvl}) no PsicoQuiz\n\n${URL_SHARE}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'PsicoQuiz · ' + MODULO_NOME, text: texto });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texto);
+      alert('Resultado copiado! Cole onde quiser compartilhar.');
+    } else {
+      prompt('Copie o texto abaixo:', texto);
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    try {
+      await navigator.clipboard.writeText(texto);
+      alert('Resultado copiado!');
+    } catch (e2) {
+      prompt('Copie o texto abaixo:', texto);
+    }
+  }
+}
 </script>
 <footer style="width:100%; max-width:720px; text-align:center; margin-top:40px; padding-top:18px; border-top:1px solid var(--border); font-size:12px; color:var(--text-dimmer); line-height:1.6;">
   Claudio Marinho de Albuquerque · CRP-02/20303

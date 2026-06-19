@@ -3,7 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Psicologia — Biblioteca de Módulos</title>
+  <meta name="description" content="10 módulos, 580 questões com feedback explicativo para estudantes de psicologia. TCC grátis para experimentar.">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PsicoQuiz">
+  <meta property="og:title" content="PsicoQuiz · Banco de questões de psicologia com feedback explicativo">
+  <meta property="og:description" content="10 módulos, 580 questões com feedback explicativo para estudantes de psicologia. TCC grátis para experimentar.">
+  <meta property="og:image" content="https://acesso-aluno-9fk3.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://acesso-aluno-9fk3.vercel.app/">
+  <meta property="og:locale" content="pt_BR">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PsicoQuiz · Banco de questões de psicologia com feedback explicativo">
+  <meta name="twitter:description" content="10 módulos, 580 questões com feedback explicativo para estudantes de psicologia. TCC grátis para experimentar.">
+  <meta name="twitter:image" content="https://acesso-aluno-9fk3.vercel.app/og-image.png">
+
+  <title>Quiz Psicologia — Biblioteca de Módulos</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -448,10 +467,11 @@ const BLOCKS = [
 const MODULES = [
   // Bloco 1
   { n:"01", block:1, icon:"🏛️", title:"História e Origens da Psicologia", desc:"Raízes filosóficas e fisiológicas, psicofísica, Wundt e o laboratório de Leipzig, e a historiografia crítica da disciplina.", status:"available", access:"premium", levels:6, questions:60, href:"quiz_historia.html" },
-  { n:"02", block:1, icon:"🔬", title:"Escolas Clássicas", desc:"Estruturalismo, Funcionalismo e Gestalt — os primeiros sistemas e seus métodos.", status:"coming", access:"premium" },
+  { n:"02", block:1, icon:"🔬", title:"Escolas Clássicas", desc:"Estruturalismo, Funcionalismo e Psicologia da Gestalt (Wertheimer, Köhler, Koffka) — os primeiros sistemas científicos da psicologia.", status:"coming", access:"premium" },
   { n:"03", block:1, icon:"🐀", title:"Behaviorismo e Análise do Comportamento", desc:"De Pavlov e Watson a Skinner e Bandura: condicionamento, reforço e punição, esquemas, modelagem e análise aplicada do comportamento.", status:"available", access:"premium", levels:6, questions:60, href:"quiz_behaviorismo.html" },
   // Bloco 2
   { n:"04", block:2, icon:"🛋️", title:"Psicanálise", desc:"De Freud aos pós-freudianos: tópicas, defesas, desenvolvimento e técnica — e Jung, Adler, Klein, Winnicott, Bion e Lacan.", status:"available", access:"premium", levels:6, questions:60, href:"quiz_psicanalise.html" },
+  { n:"05", block:2, icon:"🪑", title:"Gestalt-Terapia", desc:"Perls, Hefferline e Goodman: figura-fundo, awareness, ajustamentos de contato, cadeira vazia e a tradição dialógica de Buber.", status:"available", access:"premium", levels:6, questions:60, href:"quiz_gestalt.html" },
   { n:"06", block:2, icon:"🌱", title:"Humanismo e ACP", desc:"Rogers, Maslow e a tradição experiencial: tendência atualizante, condições facilitadoras, empatia na prática e evidências.", status:"available", access:"premium", levels:6, questions:60, href:"quiz_humanismo.html" },
   { n:"07", block:2, icon:"🧠", title:"Terapia Cognitivo-Comportamental", desc:"Beck, Ellis, distorções cognitivas, reestruturação e aplicação clínica. Do conceito ao caso complexo.", status:"available", access:"free", levels:6, questions:60, href:"quiz_tcc.html" },
   { n:"08", block:2, icon:"🧘", title:"Terapias Contextuais", desc:"A terceira onda: ACT, DBT, FAP, CFT e MBCT. Flexibilidade psicológica, aceitação, valores e mindfulness — dos fundamentos à diferenciação clínica.", status:"available", access:"premium", levels:6, questions:60, href:"quiz_terapias_contextuais.html" },

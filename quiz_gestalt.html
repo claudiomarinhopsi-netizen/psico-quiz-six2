@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Humanismo e ACP: 60 questões com feedback explicativo. Para estudantes de psicologia, concursos e estudo continuado em PT-BR.">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PsicoQuiz">
+  <meta property="og:title" content="PsicoQuiz · Gestalt-Terapia">
+  <meta property="og:description" content="Gestalt-Terapia: 60 questões com feedback explicativo. Para estudantes e profissionais de psicologia, concursos e estudo continuado em PT-BR.">
+  <meta property="og:image" content="https://acesso-aluno-9fk3.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://acesso-aluno-9fk3.vercel.app/quiz_humanismo.html">
+  <meta property="og:locale" content="pt_BR">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PsicoQuiz · Gestalt-Terapia">
+  <meta name="twitter:description" content="Gestalt-Terapia: 60 questões com feedback explicativo. Para estudantes e profissionais de psicologia, concursos e estudo continuado em PT-BR.">
+  <meta name="twitter:image" content="https://acesso-aluno-9fk3.vercel.app/og-image.png">
+
+  <title>Quiz Gestalt-Terapia — Perls, Hefferline e a Tradição Dialógica</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117; --surface: #181c27; --surface2: #1f2535; --border: #2a3045;
+    --accent: #4f8ef7; --accent2: #7c5cbf; --success: #3ecf8e; --error: #f75f5f;
+    --warning: #f7b955; --text: #e8eaf0; --text-dim: #8892a4; --text-dimmer: #4a5568;
+    --radius: 14px; --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 400; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 60px; }
+  .module-header { width: 100%; max-width: 720px; margin-bottom: 32px; text-align: center; }
+  .module-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); background: rgba(79,142,247,.12); border: 1px solid rgba(79,142,247,.25); border-radius: 20px; padding: 4px 14px; margin-bottom: 14px; }
+  .module-title { font-family: 'DM Serif Display', serif; font-size: clamp(28px, 6vw, 42px); line-height: 1.15; color: var(--text); margin-bottom: 8px; }
+  .module-title em { font-style: italic; color: var(--accent); }
+  .module-subtitle { font-size: 15px; color: var(--text-dim); font-weight: 300; }
+  #level-select { width: 100%; max-width: 720px; }
+  .levels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+  .level-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px 14px; cursor: pointer; transition: all .2s ease; text-align: center; position: relative; overflow: hidden; }
+  .level-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
+  .level-card.l1::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l2::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l3::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l4::before { background: linear-gradient(135deg, rgba(247,185,85,.08), transparent); }
+  .level-card.l5::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l6::before { background: linear-gradient(135deg, rgba(62,207,142,.08), transparent); }
+  .level-card:hover:not(.locked)::before { opacity: 1; }
+  .level-card:hover:not(.locked) { border-color: rgba(79,142,247,.4); transform: translateY(-2px); }
+  .level-card.locked { opacity: .4; cursor: not-allowed; }
+  .level-card.completed { border-color: var(--success); }
+  .level-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+  .level-name { font-family: 'DM Serif Display', serif; font-size: 15px; margin-bottom: 3px; }
+  .level-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+  .level-status { margin-top: 8px; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .level-status.done { color: var(--success); }
+  .level-status.locked-txt { color: var(--text-dimmer); }
+  .level-status.available { color: var(--accent); }
+  #quiz-screen { width: 100%; max-width: 720px; display: none; }
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .back-btn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all .2s; }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-level-badge { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 6px; width: 100%; margin-bottom: 28px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s ease; }
+  .question-counter { font-size: 12px; color: var(--text-dimmer); margin-bottom: 10px; text-align: right; }
+  .question-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 28px 24px; margin-bottom: 16px; }
+  .question-text { font-family: 'DM Serif Display', serif; font-size: clamp(16px, 3.5vw, 21px); line-height: 1.4; color: var(--text); }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px 18px; text-align: left; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; transition: all .18s ease; display: flex; align-items: flex-start; gap: 12px; line-height: 1.45; }
+  .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; min-width: 24px; border-radius: 6px; background: var(--surface2); font-size: 12px; font-weight: 600; color: var(--text-dim); transition: all .18s; }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,142,247,.06); }
+  .option-btn:hover:not(:disabled) .option-letter { background: var(--accent); color: #fff; }
+  .option-btn.correct { border-color: var(--success); background: rgba(62,207,142,.08); }
+  .option-btn.correct .option-letter { background: var(--success); color: #fff; }
+  .option-btn.wrong { border-color: var(--error); background: rgba(247,95,95,.08); }
+  .option-btn.wrong .option-letter { background: var(--error); color: #fff; }
+  .option-btn.reveal-correct { border-color: var(--success); background: rgba(62,207,142,.05); opacity: .7; }
+  .option-btn:disabled { cursor: default; }
+  .feedback-box { border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 16px; font-size: 14px; line-height: 1.6; display: none; animation: slideUp .25s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct { background: rgba(62,207,142,.1); border: 1px solid rgba(62,207,142,.3); color: #a8f0cf; }
+  .feedback-box.wrong { background: rgba(247,95,95,.1); border: 1px solid rgba(247,95,95,.3); color: #ffa8a8; }
+  .feedback-label { font-weight: 600; font-size: 13px; letter-spacing: .04em; margin-bottom: 5px; text-transform: uppercase; }
+  .feedback-norm { display: block; margin-top: 8px; font-size: 12px; color: var(--text-dim); font-style: italic; }
+  .next-btn { width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: var(--radius-sm); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; padding: 15px; cursor: pointer; transition: opacity .2s, transform .2s; display: none; }
+  .next-btn:hover { opacity: .9; transform: translateY(-1px); }
+  #result-screen { width: 100%; max-width: 720px; display: none; text-align: center; }
+  .result-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 40px 28px; }
+  .result-emoji { font-size: 52px; margin-bottom: 16px; display: block; }
+  .result-title { font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 8px; }
+  .result-score { font-size: 48px; font-weight: 600; color: var(--accent); margin: 16px 0 4px; }
+  .result-score-label { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; }
+  .result-message { font-size: 15px; color: var(--text-dim); line-height: 1.6; margin-bottom: 28px; max-width: 460px; margin-left: auto; margin-right: auto; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-outline { background: none; border: 1.5px solid var(--border); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; transition: all .2s; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+  #completion-banner { width: 100%; max-width: 720px; display: none; background: linear-gradient(135deg, rgba(62,207,142,.12), rgba(79,142,247,.08)); border: 1.5px solid rgba(62,207,142,.3); border-radius: var(--radius); padding: 24px; text-align: center; margin-top: 20px; }
+  #completion-banner h3 { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; color: var(--success); }
+  #completion-banner p { font-size: 14px; color: var(--text-dim); }
+  @media (max-width: 520px) { .levels-grid { grid-template-columns: repeat(2, 1fr); } .question-card { padding: 20px 16px; } .option-btn { padding: 12px 14px; font-size: 13px; } }
+</style>
+</head>
+<body>
+
+<header class="module-header">
+  <div class="module-tag">Módulo 06 · Abordagens Clínicas</div>
+  <h1 class="module-title">Humanismo <em>e ACP</em></h1>
+  <p class="module-subtitle">Rogers, Maslow e a tradição experiencial · 60 questões · 6 níveis</p>
+</header>
+
+<div id="level-select">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div class="levels-grid">
+    <div class="level-card l1" id="card-1" onclick="startLevel(1)">
+      <span class="level-icon">🧭</span>
+      <div class="level-name">Nível 1</div>
+      <div class="level-desc">Fundamentos da terceira força</div>
+      <div class="level-status available" id="status-1">Disponível</div>
+    </div>
+    <div class="level-card l2 locked" id="card-2">
+      <span class="level-icon">🧠</span>
+      <div class="level-name">Nível 2</div>
+      <div class="level-desc">As condições facilitadoras</div>
+      <div class="level-status locked-txt" id="status-2">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l3 locked" id="card-3">
+      <span class="level-icon">🌧️</span>
+      <div class="level-name">Nível 3</div>
+      <div class="level-desc">Self, incongruência e crescimento</div>
+      <div class="level-status locked-txt" id="status-3">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l4 locked" id="card-4">
+      <span class="level-icon">⚡</span>
+      <div class="level-name">Nível 4</div>
+      <div class="level-desc">Distinções e desdobramentos</div>
+      <div class="level-status locked-txt" id="status-4">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l5 locked" id="card-5">
+      <span class="level-icon">🌀</span>
+      <div class="level-name">Nível 5</div>
+      <div class="level-desc">A resposta empática na prática</div>
+      <div class="level-status locked-txt" id="status-5">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l6 locked" id="card-6">
+      <span class="level-icon">🧩</span>
+      <div class="level-name">Nível 6</div>
+      <div class="level-desc">Evidências, críticas e integração</div>
+      <div class="level-status locked-txt" id="status-6">🔒 Bloqueado</div>
+    </div>
+  </div>
+
+  <div id="completion-banner">
+    <h3>🎓 Módulo Concluído!</h3>
+    <p>Você percorreu os 6 níveis de Gestalt-Terapia — dos fundamentos e ajustamentos de contato à técnica dialógica e às vinhetas clínicas.</p>
+  </div>
+</div>
+
+<div id="paywall" style="display:none; width:100%; max-width:720px; text-align:center;">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div style="background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:36px 26px;">
+    <div style="font-size:42px; margin-bottom:10px;">🔒</div>
+    <h2 style="font-family:'DM Serif Display',serif; font-size:25px; margin-bottom:6px; color:var(--text);">Gestalt-Terapia · Premium</h2>
+    <p style="font-size:13px; color:var(--accent); font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-bottom:22px;">6 níveis · 60 questões com feedback explicativo</p>
+    <ul style="list-style:none; max-width:430px; margin:0 auto 28px; text-align:left;"><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 1 — Fundamentos</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 2 — Conceitos centrais</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 3 — Ajustamentos de contato</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 4 — Técnica e método</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 5 — Diferenciações e contemporâneos</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 6 — Vinhetas clínicas</li></ul>
+    <p style="font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:12px;">— Questão de amostra —</p>
+    <div style="background:var(--surface2); border:1.5px solid var(--border); border-radius:var(--radius); padding:18px 16px; max-width:560px; margin:0 auto 24px; text-align:left;">
+      <p style="font-family:'DM Serif Display',serif; font-size:16px; line-height:1.45; margin-bottom:14px;">A obra fundadora da Gestalt-Terapia foi publicada em:</p>
+      <div style="border:1.5px solid var(--success); background:rgba(62,207,142,.08); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--success);color:#fff;">A</span><span>1951, por Perls, Hefferline e Goodman, marco fundador da abordagem</span></div><div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">B</span><span>1969, por Perls, com 'Gestalt Therapy Verbatim' — texto-síntese da fase tardia</span></div><div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">C</span><span>1942, por Perls, com 'Ego, Fome e Agressão' — primeira ruptura com a psicanálise</span></div><div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">D</span><span>1893, por Wertheimer, Köhler e Koffka — Psicologia da Gestalt acadêmica</span></div>
+      <div style="background:rgba(62,207,142,.1); border:1px solid rgba(62,207,142,.3); border-radius:var(--radius-sm); padding:13px 14px; margin-top:10px; font-size:13px; line-height:1.55; color:#a8f0cf;"><strong style="display:block; font-size:11px; letter-spacing:.05em; text-transform:uppercase; margin-bottom:4px;">✓ Feedback explicativo</strong>Gestalt Therapy: Excitement and Growth in the Human Personality (1951), de Perls, Hefferline e Goodman, é o marco fundador. Não confundir com Gestalt Therapy Verbatim (1969), do Perls tardio, nem com a Psicologia da Gestalt acadêmica de Wertheimer — que influencia, mas não é a mesma escola.<br><span style="opacity:.8; font-size:12px;">📌 Base: Perls, Hefferline & Goodman (1951)</span></div>
+    </div>
+  </div>
+    <p style="font-size:14.5px; color:var(--text-dim); line-height:1.65; max-width:470px; margin:0 auto 22px;">Cada questão segue esse padrão de feedback. O módulo de <strong style="color:var(--text);">TCC</strong> está grátis para você experimentar — este e os demais fazem parte da versão completa, com acesso vitalício e atualizações inclusas.</p>
+    <a id="btn-venda" class="btn-primary" style="display:inline-block; text-decoration:none;" href="#">Liberar acesso completo →</a>
+    <p style="font-size:12px; color:var(--text-dim); margin-top:12px;">Garantia de 7 dias · reembolso integral</p>
+    <p id="aviso-link" style="display:none; font-size:12px; color:var(--text-dimmer); margin-top:14px;">(configure o link de venda em <code>LINK_VENDA</code>)</p>
+  </div>
+</div>
+
+<div id="quiz-screen">
+  <div class="quiz-top">
+    <button class="back-btn" onclick="backToMenu()">← Voltar</button>
+    <span class="quiz-level-badge" id="quiz-level-label">Nível 1</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="question-counter" id="question-counter">Pergunta 1 de 10</div>
+  <div class="question-card">
+    <p class="question-text" id="question-text"></p>
+  </div>
+  <div class="options-list" id="options-list"></div>
+  <div class="feedback-box" id="feedback-box">
+    <div class="feedback-label" id="feedback-label"></div>
+    <div id="feedback-text"></div>
+  </div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima pergunta →</button>
+</div>
+
+<div id="result-screen">
+  <div class="result-card">
+    <span class="result-emoji" id="result-emoji"></span>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-score-label" id="result-score-label"></div>
+    <p class="result-message" id="result-message"></p>
+    <div class="result-actions">
+      <button class="btn-outline" onclick="retryLevel()">Tentar novamente</button>
+      <button class="btn-primary" id="next-level-btn" onclick="goNextLevel()">Próximo nível →</button>
+      <button class="btn-outline" id="share-btn" onclick="compartilharResultado()" style="display:none; margin-top:12px;">📤 Compartilhar resultado</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASS = 80;
+
+/* ===== CONTROLE DE ACESSO (freemium) =====================================
+   MODO = "demo"     -> versão PÚBLICA: módulo pago mostra só o convite de compra.
+   MODO = "completo" -> cópia da ÁREA DE MEMBROS (Kiwify): libera tudo.
+   Ao subir este arquivo na área de membros, troque MODO para "completo".   */
+const MODO = "completo";
+const GRATIS_NA_DEMO = false;   // true só no TCC (isca grátis)
+const LINK_VENDA = "https://pay.kiwify.com.br/Q4aZkkY";             // <- cole aqui o link de vendas da Kiwify
+/* ========================================================================= */
+const LEVELS = {"1": {"label": "Nível 1 — Fundamentos", "questions": [{"q": "A obra fundadora da Gestalt-Terapia foi publicada em:", "correct": 0, "opts": ["1951, por Perls, Hefferline e Goodman, marco fundador da abordagem", "1969, por Perls, com 'Gestalt Therapy Verbatim' — texto-síntese da fase tardia", "1942, por Perls, com 'Ego, Fome e Agressão' — primeira ruptura com a psicanálise", "1893, por Wertheimer, Köhler e Koffka — Psicologia da Gestalt acadêmica"], "feedback": "Gestalt Therapy: Excitement and Growth in the Human Personality (1951), de Perls, Hefferline e Goodman, é o marco fundador. Não confundir com Gestalt Therapy Verbatim (1969), do Perls tardio, nem com a Psicologia da Gestalt acadêmica de Wertheimer — que influencia, mas não é a mesma escola.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "A Gestalt-Terapia distingue-se da Psicologia da Gestalt (Wertheimer, Köhler, Koffka) porque:", "correct": 2, "opts": ["São termos sinônimos para a mesma escola alemã da percepção", "A primeira é clínica; a segunda, corrente sociológica francesa do pós-guerra", "A primeira é abordagem psicoterapêutica; a segunda, escola da percepção e cognição", "A primeira nasce em 1893; a segunda surge no fim do século XX nos EUA"], "feedback": "A Psicologia da Gestalt é uma escola alemã do início do século XX dedicada à percepção e cognição (figura-fundo, leis da boa forma). A Gestalt-Terapia é a abordagem clínica de Perls, que tomou daquela escola alguns princípios e os integrou ao existencialismo e à fenomenologia.", "norm": "Yontef (1993)"}, {"q": "As três tradições teóricas principais que sustentam a Gestalt-Terapia são:", "correct": 0, "opts": ["Psicologia da Gestalt, existencialismo e fenomenologia", "Psicanálise, behaviorismo e cognitivismo", "Psicologia humanista, transpessoal e budismo zen", "Psicanálise lacaniana, sistêmica e construtivismo radical"], "feedback": "O tripé teórico: Psicologia da Gestalt (figura-fundo, holismo); existencialismo (liberdade, responsabilidade, relação dialógica de Buber); fenomenologia (atenção ao 'como' da experiência). Recebe influências menores do organicismo de Goldstein, da terapia reichiana e do zen.", "norm": "Yontef (1993)"}, {"q": "O princípio holístico, central na Gestalt-Terapia, sustenta que:", "correct": 3, "opts": ["O todo é exatamente a soma matemática das partes que o constituem", "Apenas o que é observável e mensurável objetivamente conta como dado clínico", "Mente e corpo são instâncias independentes, com leis e linguagens próprias", "O todo difere da soma das partes; a pessoa é unidade indivisível"], "feedback": "O holismo gestáltico (raízes em Smuts e Goldstein) sustenta que a pessoa é unidade organísmica indivisível — mente, corpo, emoção e contexto formam um todo que não se reduz à soma de partes. Daí o trabalho integrar sensação, sentimento e ação na sessão.", "norm": "Goldstein (1939); Yontef (1993)"}, {"q": "Os termos 'figura' e 'fundo', na percepção gestáltica, referem-se a:", "correct": 1, "opts": ["Categorias estatísticas usadas para organizar dados quantitativos brutos coletados em pesquisas", "O que se destaca como saliente e o que permanece como contexto", "Os dois hemisférios cerebrais e suas funções cognitivas especializadas, distintas mas integradas", "Estágios sucessivos do desenvolvimento psíquico infantil descritos pela teoria piagetiana clássica"], "feedback": "A organização perceptiva opera por figura e fundo: o que ganha saliência (figura) emerge sobre o que permanece como pano de fundo. Na clínica, o terapeuta observa o que emerge como figura para o cliente naquele momento — e como essa configuração se altera ao longo da sessão.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "Awareness (darse-cuenta), conceito central da Gestalt, significa:", "correct": 0, "opts": ["Atenção sensível ao que se experimenta no aqui-e-agora, sem julgamento", "Capacidade introspectiva de identificar conflitos inconscientes recalcados", "Análise lógica das causas históricas do sintoma apresentado pelo cliente", "Estado meditativo de mente esvaziada, sem foco em qualquer conteúdo"], "feedback": "Awareness não é insight intelectual nem meditação vazia: é o 'darse-cuenta' — atenção sensorial e afetiva ao que está acontecendo no momento, incluindo sensações, emoções, pensamentos e o contato com o ambiente. Para a Gestalt, awareness em si já é terapêutica.", "norm": "Perls (1969); Yontef (1993)"}, {"q": "A ênfase no 'aqui-e-agora' significa que o terapeuta gestaltista:", "correct": 2, "opts": ["Recusa qualquer referência ao passado do paciente durante as sessões clínicas conduzidas", "Considera apenas as queixas presentes, ignorando completamente a história pessoal do cliente", "Trabalha como o passado e o futuro se atualizam na experiência presente", "Propõe protocolos curtos de poucas sessões focadas exclusivamente no aqui-e-agora imediato"], "feedback": "O aqui-e-agora não recusa o passado nem o futuro — toma-os pelo modo como comparecem na experiência presente. O cliente fala da mãe ausente? A Gestalt pergunta como essa ausência se faz presente no corpo, na voz, na relação com o terapeuta agora.", "norm": "Yontef (1993)"}, {"q": "A autorregulação organísmica, conceito gestáltico, refere-se a:", "correct": 1, "opts": ["Mecanismo cognitivo de monitoramento consciente dos impulsos e desejos internos", "Tendência do organismo a buscar equilíbrio, sentindo o que precisa", "Processo bioquímico de regulação hormonal do estresse e tensões fisiológicas", "Norma social que regula o comportamento adaptado em determinado grupo"], "feedback": "A autorregulação organísmica é a sabedoria do corpo: o organismo, se não bloqueado por introjetos e ajustamentos defensivos, sabe o que precisa (descanso, contato, expressão) e se move para isso. Trabalho gestáltico é restaurar essa sabedoria, não substituí-la pela razão.", "norm": "Goldstein (1939); Perls (1947)"}, {"q": "'Contato', na Gestalt-Terapia, designa:", "correct": 3, "opts": ["Encontro casual entre duas pessoas, sem maior implicação subjetiva", "Procedimento técnico padronizado feito no início de cada sessão", "Toque físico entre terapeuta e cliente realizado em momento clínico específico", "Encontro autêntico em que o organismo se relaciona com a novidade"], "feedback": "Contato é o encontro vivo na fronteira entre eu e o outro (pessoa, objeto, ambiente) — implica abertura, presença e diferenciação. Sem contato não há crescimento; e sem retirada (após o contato) não há assimilação. Os ajustamentos defensivos são as formas pelas quais o contato pleno é evitado.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "Diferentemente da psicanálise clássica, a Gestalt-Terapia:", "correct": 2, "opts": ["Mantém o foco exclusivo na interpretação dos sonhos e fantasias recorrentes", "Centra-se na livre associação e na narrativa detalhada do passado infantil", "Privilegia a fenomenologia e o 'como' da experiência presente do cliente", "Adota o silêncio do analista como técnica clínica fundamental durante sessões"], "feedback": "A psicanálise pergunta 'por quê' e busca causas históricas inconscientes; a Gestalt pergunta 'como' e investiga o modo como a experiência se organiza no aqui-e-agora. Sonho, na Gestalt, não é interpretado pelo analista — é dramatizado e experienciado pelo cliente, que vive cada elemento como parte de si.", "norm": "Yontef (1993)"}]}, "2": {"label": "Nível 2 — Conceitos centrais", "questions": [{"q": "No ciclo do contato (Goodman), a fase em que a necessidade ainda é difusa, sentida como tensão sem objeto definido, é:", "correct": 1, "opts": ["Mobilização — começa-se a buscar ativamente o objeto identificado da necessidade", "Sensação — a necessidade emerge no organismo, ainda sem objeto claro", "Awareness — já há clareza de qual é a necessidade e qual objeto a satisfaz", "Retraimento — o organismo se recolhe após o contato pleno"], "feedback": "O ciclo do contato tem fases: sensação (tensão difusa) → awareness (a necessidade ganha nome) → mobilização (energia se organiza para a ação) → ação → contato → satisfação → retraimento. Sensação é a primeira fase: o organismo sente 'algo', sem ainda saber o quê.", "norm": "Perls, Hefferline & Goodman (1951); Zinker (1977)"}, {"q": "A awareness gestáltica divide-se em três zonas. A zona intermediária refere-se a:", "correct": 3, "opts": ["Sensações corporais (calor, frio, tensão muscular, batimento cardíaco perceptível)", "Percepções do ambiente externo (sons, cheiros, imagens, contato com objetos)", "Estados afetivos primários, como medo, alegria intensa, raiva e nojo", "Pensamentos, fantasias, memórias e ruminações sobre a experiência"], "feedback": "As três zonas: zona externa (mundo — sons, cheiros, imagens), zona interna (corpo — sensações, dor, tensão, fome) e zona intermediária ou de fantasia (pensamentos, memórias, ruminações). Boa parte do sofrimento neurótico, dizia Perls, é viver na zona intermediária — alimentando histórias mentais sem contato com o aqui-agora.", "norm": "Perls (1969); Yontef (1993)"}, {"q": "Na teoria do self gestáltico (Goodman), a função 'id' refere-se a:", "correct": 0, "opts": ["Fundo de sensações, afetos e impulsos espontâneos do organismo", "Função executiva de escolha e identificação do que é eu e não-eu", "Padrões estáveis adquiridos, papéis, hábitos e crenças sobre si mesmo", "Instância psíquica recalcada, reservatório das pulsões sexuais infantis"], "feedback": "O self gestáltico de Goodman tem três funções: id (fundo de sensações e impulsos espontâneos), ego (função ativa de escolha e identificação) e personalidade (representações estáveis adquiridas). Cuidado: id em Goodman ≠ id freudiano — aqui é mais próximo do 'corpo sensível' do que do 'reservatório pulsional'.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "A homeostase organísmica (Goldstein, adotada pela Gestalt) refere-se a:", "correct": 2, "opts": ["Tendência do sistema nervoso central a manter pressão arterial constante", "Capacidade cognitiva de manter expectativas estáveis sobre o futuro próximo", "Tendência espontânea do organismo a buscar equilíbrio diante de necessidades", "Estado de imobilidade emocional alcançado após anos de prática meditativa"], "feedback": "Homeostase organísmica (Goldstein) é a tendência do organismo, como totalidade, de buscar equilíbrio diante das necessidades que emergem — fome, sono, contato, expressão. Diferente da homeostase fisiológica clássica (mecânica/local), aqui o equilíbrio é dinâmico e implica o organismo todo em relação ao ambiente.", "norm": "Goldstein (1939); Perls (1947)"}, {"q": "Para a Gestalt, o critério que define qual é a 'figura' mais importante de uma sessão é:", "correct": 0, "opts": ["A necessidade mais urgente que emerge espontaneamente como figura para o organismo", "A queixa formal trazida pelo cliente no início da sessão semanal agendada", "O conteúdo que o terapeuta julga estrategicamente mais útil naquele momento", "A demanda formulada pelos pais ou pelo serviço encaminhador do caso clínico"], "feedback": "O que vale como 'tema' da sessão é o que emerge como figura mais nítida para o organismo do cliente naquele momento — não a queixa que ele trouxe na agenda nem o que o terapeuta acha relevante. A escuta gestáltica é radicalmente fenomenológica: o que vem com força hoje? O que insiste em aparecer?", "norm": "Yontef (1993); Zinker (1977)"}, {"q": "O 'cão de cima' (top-dog) e o 'cão de baixo' (under-dog), na linguagem de Perls, descrevem:", "correct": 1, "opts": ["Estruturas de personalidade categorizadas em duas tipologias clássicas e bem distintas", "Polaridades internas — exigente moralista e o que se esquiva resistindo", "Dinâmica social entre dominantes e submissos em ambientes corporativos hierárquicos modernos", "Estilos parentais autoritário e permissivo descritos pela literatura científica especializada"], "feedback": "Polaridades são pares internos em tensão dentro da pessoa. O top-dog (cão de cima) é o moralista interno — 'você devia', 'se você não...' — carrega introjetos. O under-dog (cão de baixo) é a parte que resiste passivamente, esquiva-se, adia, sabota com 'sim mas...' A cadeira vazia trabalha o diálogo entre essas polaridades.", "norm": "Perls (1969)"}, {"q": "A 'relação dialógica' inspirada em Buber e adotada por gestaltistas como Yontef caracteriza-se pela:", "correct": 2, "opts": ["Diretividade firme do terapeuta como autoridade técnica no encontro clínico", "Distância afetiva planejada do terapeuta para garantir neutralidade científica", "Presença autêntica do terapeuta no encontro, com inclusão do outro", "Aplicação rigorosa de protocolos padronizados validados empiricamente"], "feedback": "A relação dialógica (Buber) tem três pilares: presença (o terapeuta se apresenta inteiro, não atrás de máscara técnica), inclusão (sentir o lado do outro sem perder o próprio) e compromisso com o diálogo (deixar o encontro acontecer, sem controlar o desfecho). Yontef ancorou a Gestalt relacional contemporânea nessa ética.", "norm": "Buber (1923); Yontef (1993)"}, {"q": "A diferença essencial entre os modos 'Eu-Tu' e 'Eu-Isso' (Buber), aplicada à clínica gestáltica, é:", "correct": 0, "opts": ["'Eu-Tu' é encontro pleno entre presenças; 'Eu-Isso', relação utilitária ou técnica", "'Eu-Tu' descreve relações horizontais; 'Eu-Isso', apenas relações hierárquicas formais", "'Eu-Tu' é o estilo do terapeuta novato; 'Eu-Isso', do terapeuta experiente", "'Eu-Tu' se aplica à vida cotidiana; 'Eu-Isso', apenas ao espaço terapêutico"], "feedback": "Para Buber, são duas atitudes de relação. Eu-Isso é instrumental: o outro vira objeto a ser usado, conhecido, manipulado. Eu-Tu é encontro: o outro aparece como presença irredutível, e algo novo nasce na fronteira. A Gestalt não vive em Eu-Tu permanente, mas o cultiva como horizonte ético do encontro clínico.", "norm": "Buber (1923); Yontef (1993)"}, {"q": "'Presença', na ética gestáltica do encontro, refere-se a:", "correct": 3, "opts": ["Pontualidade rigorosa do terapeuta para começar e encerrar cada sessão semanal", "Habilidade técnica de manter contato visual constante com o cliente durante a sessão", "Posicionamento físico atento, com postura corporal aberta, ereta e simétrica em sessão", "Disponibilidade do terapeuta a se afetar e responder ao que emerge"], "feedback": "Presença é mais do que estar fisicamente lá — é deixar-se afetar pelo que emerge no encontro, sem se esconder atrás de técnica ou neutralidade. Implica risco: terapeuta presente não controla totalmente o que vai acontecer. É o que diferencia uma sessão viva de uma aplicação correta de protocolo.", "norm": "Yontef (1993); Hycner (1991)"}, {"q": "'Inclusão' (Buber), como prática terapêutica gestáltica, significa:", "correct": 2, "opts": ["Acolher integralmente o cliente, concordando com todas as suas convicções, queixas e narrativas pessoais", "Garantir representatividade demográfica e social na clientela atendida pelo serviço clínico", "Sentir o lado do outro pelo lado do outro, sem perder o próprio polo", "Aceitar plenamente todas as escolhas do cliente, abrindo mão de qualquer tipo de questionamento crítico"], "feedback": "Inclusão (Buber, Umfassung) é diferente de empatia comum: é a capacidade de habitar o lado do outro, sentir como se fosse o outro, sem deixar de ser quem se é. O terapeuta não vira o cliente nem fica em posição externa — sustenta os dois lados ao mesmo tempo. É exigente e raro em sua plenitude.", "norm": "Buber (1923); Hycner (1991); Yontef (1993)"}]}, "3": {"label": "Nível 3 — Ajustamentos de contato", "questions": [{"q": "A 'introjeção', como ajustamento de contato, caracteriza-se por:", "correct": 2, "opts": ["Atribuir ao outro um afeto ou impulso próprio que se rejeita em si mesmo", "Virar contra si mesmo um impulso originalmente dirigido ao ambiente externo", "Engolir valores e regras alheias sem 'mastigá-las' ou assimilá-las criticamente", "Apagar a fronteira eu/outro, fundindo-se na experiência do outro parceiro"], "feedback": "Introjeção é engolir conteúdos do outro (regras, valores, ideais) sem assimilação crítica — sem mastigar. Operam como verdades absolutas internas: 'eu tenho que', 'isso é certo'. Saudável quando flexível (uma criança precisa introjetar a língua, por exemplo); patológica quando rígida e cega.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "A projeção, como ajustamento de contato, manifesta-se quando o sujeito:", "correct": 0, "opts": ["Atribui ao outro um afeto ou desejo próprio que rejeita em si mesmo", "Engole opiniões e regras de figuras de autoridade sem questioná-las criticamente", "Vira contra si um impulso que originalmente se dirigia ao mundo externo", "Faz ao outro o que gostaria que fosse feito a si mesmo nas relações"], "feedback": "Na projeção, o sujeito não reconhece como seu um afeto, desejo ou traço, e o localiza no outro: 'ele me odeia' quando, no fundo, é o sujeito quem hostiliza. Tem função defensiva — protege o autoconceito —, mas empobrece o contato e gera distorções relacionais persistentes.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "A retroflexão consiste em:", "correct": 1, "opts": ["Apagar a fronteira eu/outro, fundindo-se nas experiências dos outros próximos", "Voltar contra si um impulso ou ação originalmente dirigidos ao ambiente", "Desviar o contato por meio de humor, generalização ou mudança de assunto", "Engolir crenças e regras externas sem assimilação crítica, como verdades absolutas"], "feedback": "Retroflexão é fazer a si mesmo o que se gostaria de fazer ao outro (ou ao mundo). O impulso de bater na parede vira tensão muscular; a raiva do chefe vira dor de cabeça; o pedido de ajuda vira autocrítica. Saudável em formas leves (autocontrole social); patológica em quadros somatoformes e autoagressivos.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "A deflexão, como ajustamento de contato, caracteriza-se por:", "correct": 3, "opts": ["Engolir valores externos sem assimilação crítica, perpetuando padrões alheios", "Voltar contra si próprio um impulso originalmente dirigido ao mundo externo", "Apagar diferenças e fronteiras com o outro, evitando a tensão do contato", "Desviar o contato por humor, generalização ou mudança de assunto repentina"], "feedback": "Na deflexão, o sujeito esquiva o contato: usa humor para escapar da emoção, fala em generalidades quando vai chegar perto, muda de assunto, evita olhar nos olhos. Diferente da retroflexão (que volta contra si), aqui o impulso simplesmente não chega ao alvo — dispersa-se antes.", "norm": "Perls, Hefferline & Goodman (1951); Polster & Polster (1973)"}, {"q": "A confluência, como ajustamento defensivo, caracteriza-se por:", "correct": 0, "opts": ["Apagar a fronteira eu-outro, sentindo-se indistinto do outro no contato", "Endurecer rigidamente a fronteira eu-outro, evitando o contato pleno", "Inverter o sentido do impulso, dirigindo a si o que ia para fora", "Falar de si em terceira pessoa, observando-se como objeto externo distante"], "feedback": "Confluência é a perda da fronteira: o sujeito 'sente o que o outro sente', diz 'a gente' em vez de 'eu', perde a noção do que é seu e do que é do outro. Função adaptativa em vínculos primários (bebê-mãe), problemática quando crônica: impede diferenciação e contato real.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "O egotismo, como ajustamento de contato, manifesta-se por:", "correct": 2, "opts": ["Engolir crenças e regras alheias sem qualquer assimilação crítica do seu conteúdo", "Voltar contra si próprio um impulso originalmente dirigido ao ambiente externo", "Fronteira rígida que impede o contato espontâneo e a entrega ao encontro", "Apagar a diferença entre eu e outro, fundindo-se passivamente ao parceiro"], "feedback": "Egotismo é o oposto da confluência: fronteira tão rígida que o sujeito não consegue se entregar ao contato. Observa-se constantemente de fora, analisa cada movimento, antecipa cada reação — e fica preso na zona intermediária (de fantasia), sem chegar ao corpo nem ao outro de fato.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "A proflexão (Sylvia Crocker), variante de ajustamento, caracteriza-se por:", "correct": 1, "opts": ["Apagar a fronteira eu/outro, fundindo-se com o parceiro do contato relacional", "Fazer ao outro aquilo que gostaria que fosse feito a si mesmo", "Engolir valores alheios sem mastigação crítica nem digestão real do conteúdo", "Voltar contra si próprio um impulso ou ação originalmente dirigida ao ambiente"], "feedback": "Proflexão (Crocker, 1981) é uma combinação de projeção e retroflexão: o sujeito faz ao outro o cuidado, atenção ou afeto que gostaria de receber. Carregar bolsa pesada do colega esperando reconhecimento, oferecer ajuda excessiva ao terapeuta — formas comuns de proflexão na clínica.", "norm": "Crocker (1981); Yontef (1993)"}, {"q": "Os ajustamentos de contato (confluência, introjeção etc.) são considerados:", "correct": 3, "opts": ["Sempre patológicos, devendo ser eliminados por meio do processo terapêutico atual", "Sempre saudáveis, parte natural da regulação organísmica do contato cotidiano normal", "Patológicos apenas no início da vida adulta, perdendo função após a maturação completa", "Saudáveis se flexíveis e ajustados ao contexto; patológicos se rígidos e crônicos"], "feedback": "Nenhum ajustamento é em si bom ou ruim. Confluir com um amigo querido em momento de luto é saudável; confluir sempre, com todo mundo, é problemático. Introjetar 'parar no sinal vermelho' é adaptativo; introjetar 'só sou amado se for perfeito' é fonte de sofrimento. O critério é flexibilidade.", "norm": "Yontef (1993)"}, {"q": "Cliente diz: 'todo mundo deve ser educado, isso é regra'. Esse trecho ilustra principalmente:", "correct": 2, "opts": ["Retroflexão — o impulso de ser educado se volta contra si mesmo continuamente", "Projeção — atribui ao outro a sua própria exigência interna pessoal de educação social", "Introjeção — engoliu a regra externa sem reflexão crítica própria", "Confluência — funde-se aos valores do outro, perdendo qualquer diferenciação subjetiva"], "feedback": "O 'todo mundo deve' é a marca clássica do introjeto: uma regra absorvida sem mastigar, operando como verdade absoluta e impessoal. O trabalho gestáltico aqui é ajudar o cliente a recuperar a voz própria: 'quem disse isso a você? você concorda? em que situações?'", "norm": "Perls (1969); Yontef (1993)"}, {"q": "Na visão gestáltica saudável, o ciclo de contato:", "correct": 0, "opts": ["Flui livremente, permitindo emergência da figura, contato pleno e retraimento adequado", "Interrompe-se intencionalmente nos pontos críticos para preservar a autonomia do organismo", "Repete-se ritualisticamente nos mesmos pontos, garantindo regularidade e previsibilidade", "Avança apenas até a fase de awareness, sem prosseguir para mobilização e ação efetiva"], "feedback": "Saúde, para a Gestalt, é fluxo: a figura emerge, o contato se faz, a satisfação chega, o retraimento acontece — e nova figura pode emergir. Patologia é justamente a interrupção crônica desse fluxo em algum ponto: ficar na sensação sem nomear, parar na awareness sem agir, agir sem fechar.", "norm": "Zinker (1977); Yontef (1993)"}]}, "4": {"label": "Nível 4 — Técnica e método", "questions": [{"q": "O 'diálogo gestáltico' inspirado em Buber implica:", "correct": 3, "opts": ["Aplicação rigorosa de protocolos validados e replicáveis em todos os clientes atendidos clinicamente", "Manutenção pelo terapeuta de neutralidade emocional planejada durante toda a sessão", "Interpretação sistemática pelo terapeuta dos conteúdos inconscientes do cliente em sessão", "Encontro entre presenças, em que o terapeuta se mostra e responde ao outro"], "feedback": "Diálogo gestáltico não é técnica entre outras — é a postura ética fundamental do trabalho: dois sujeitos no encontro, sem que um se reduza a objeto do outro. O terapeuta não desaparece atrás da técnica nem se esconde na neutralidade — está ali, presente, podendo ser tocado.", "norm": "Buber (1923); Yontef (1993); Hycner (1991)"}, {"q": "A técnica da 'cadeira vazia' (Perls) é usada principalmente para:", "correct": 1, "opts": ["Treinar habilidades sociais específicas por meio de role-playing com personagens bem definidos", "Trabalhar polaridades internas e dialogar com partes não integradas do cliente", "Recordar e revivenciar traumas precoces que ainda permanecem guardados no inconsciente", "Substituir o terapeuta por simulações terapêuticas autoadministradas em casa pelo cliente"], "feedback": "A cadeira vazia coloca em diálogo partes em tensão: top-dog vs under-dog, eu adulto vs eu criança, eu vs mãe, eu vs sintoma. O cliente fala como uma parte e depois muda de cadeira para responder como a outra — integrando aquilo que estava cindido. Técnica versátil, mas não única na Gestalt.", "norm": "Perls (1969)"}, {"q": "O 'experimento gestáltico' caracteriza-se por:", "correct": 0, "opts": ["Proposta exploratória co-construída na sessão, partindo da figura emergente do cliente", "Aplicação de tarefa padronizada listada em manual técnico clínico validado empiricamente", "Sequência fixa de exercícios corporais prescritos para qualquer tipo de queixa apresentada", "Procedimento de laboratório com controle rigoroso de variáveis e medições objetivas precisas"], "feedback": "O experimento na Gestalt não é técnica padronizada — é uma proposta de exploração que nasce do que está vivo no encontro. 'Que tal repetir essa frase olhando para mim?' 'Como é dizer isso bem mais alto?' Surge do material, é sempre adaptado ao cliente e ao momento. Por isso 'experimento' e não 'exercício'.", "norm": "Zinker (1977); Yontef (1993)"}, {"q": "Os 'jogos da Gestalt' (jogo das polaridades, exagero, faço-de-conta) são:", "correct": 2, "opts": ["Atividades lúdicas aplicadas para descontrair o paciente nos intervalos entre sessões formais", "Protocolos cognitivos com sequência rígida para a reestruturação de pensamentos disfuncionais profundos", "Experimentos breves para intensificar a awareness sobre uma vivência específica", "Recursos motivacionais para aumentar a adesão ao tratamento e reduzir as faltas"], "feedback": "Os jogos (Perls, 1969) são experimentos curtos pensados para intensificar a awareness: o jogo do exagero pede para o cliente amplificar um gesto que faz inconscientemente; o do faço-de-conta convida a 'fazer como se' para sentir o que aparece. São ferramentas, não a abordagem em si.", "norm": "Perls (1969)"}, {"q": "Ao convidar o cliente a 'ficar com a sensação no peito que aparece quando fala da mãe', o terapeuta:", "correct": 0, "opts": ["Convoca a zona interna de awareness, sustentando a experiência sensorial-afetiva presente", "Aplica técnica padronizada de relaxamento ativo focado em controle da respiração diafragmática", "Faz interpretação simbólica direta do conflito materno recalcado pelo cliente naquele momento", "Inicia uma dessensibilização sistemática hierárquica de gatilhos ansiogênicos persistentes"], "feedback": "Quando o terapeuta pede 'fique com isso, sinta isso aí no peito', está convidando o cliente a habitar a zona interna (corpo) em vez de fugir para a zona intermediária (explicações, teorias). É movimento gestáltico clássico: a awareness sustentada do sensorial-afetivo já tem força transformadora.", "norm": "Perls (1969); Yontef (1993)"}, {"q": "A postura fenomenológica do terapeuta gestaltista implica:", "correct": 2, "opts": ["Categorizar rapidamente os sintomas do cliente nos critérios diagnósticos vigentes do manual", "Aplicar critérios objetivos para julgar a veracidade dos relatos trazidos pelo cliente em sessão", "Suspender pressupostos e descrever a experiência tal como aparece ao cliente", "Interpretar as falas com base no referencial teórico do próprio terapeuta clínico"], "feedback": "A fenomenologia exige epoché — suspender (não eliminar) os pressupostos do terapeuta para que a experiência do cliente possa aparecer como ela é, não como deveria ser segundo a teoria. Implica humildade radical: o cliente é a fonte primeira do material, não o manual.", "norm": "Yontef (1993); Spinelli (1989)"}, {"q": "O 'continuum de awareness' como exercício gestáltico consiste em:", "correct": 1, "opts": ["Listar metas terapêuticas para os próximos meses, organizadas por ordem detalhada de prioridade", "Verbalizar momento a momento o que se experimenta, fluindo entre as três zonas", "Mensurar a quantidade de awareness alcançada por escalas validadas psicometricamente em pesquisa", "Recordar e detalhar episódios traumáticos da infância em ordem cronológica precisa e linear"], "feedback": "O continuum é exercício de awareness em ato: 'agora sinto o ar no rosto... agora penso que falei bobagem... agora percebo a luz da sala'. Treina o cliente a navegar entre as três zonas (externa, interna, intermediária) sem fixar em uma só — e a notar onde tende a se prender.", "norm": "Perls (1969); Naranjo (1990)"}, {"q": "Em relação à intervenção, o terapeuta gestaltista clássico:", "correct": 0, "opts": ["Propõe experimentos a partir do que emerge, sem aplicar protocolo predefinido", "Aplica protocolo manualizado idêntico para todos os clientes com o mesmo diagnóstico clínico", "Adota silêncio analítico estrito, deixando a fala correr sem qualquer intervenção do terapeuta", "Aconselha ativamente o cliente, indicando os caminhos de vida que considera mais saudáveis"], "feedback": "O terapeuta gestaltista é ativo, mas não diretivo no sentido prescritivo. Ele propõe explorações ('vamos tentar...?'), sugere experimentos, mas não diz ao cliente o que pensar, sentir ou fazer da vida. O caminho emerge do trabalho conjunto, não da prescrição do especialista.", "norm": "Yontef (1993)"}, {"q": "A diferença entre 'experimento' e 'técnica padronizada' na Gestalt é:", "correct": 3, "opts": ["São conceitos idênticos, mudando apenas o nome conforme o autor que descreve as práticas", "Técnica é o nome moderno; experimento, terminologia antiga da fase inicial da abordagem clínica", "Técnica é aplicada à criança; experimento, sempre ao adolescente e ao adulto exclusivamente", "Experimento nasce da figura emergente; técnica é prescrita de antemão em manual"], "feedback": "Experimento é exploratório, nasce do encontro; técnica é predefinida, aplicada de cima para baixo. A Gestalt prefere o experimento justamente porque respeita a singularidade — duas pessoas com a mesma queixa podem precisar de experimentos muito diferentes. Manualização rígida vai contra o espírito da abordagem.", "norm": "Zinker (1977); Yontef (1993)"}, {"q": "Quando o terapeuta propõe ao cliente 'ir para a outra cadeira e ser o pai falando', trabalha sobretudo:", "correct": 2, "opts": ["Reestruturação cognitiva das crenças inferenciais sobre a figura paterna interna do cliente", "Dessensibilização sistemática da ansiedade gerada pelo contato com a figura paterna ameaçadora", "Polaridade interna não integrada, dando voz à parte de si que carrega o pai", "Recordação detalhada e revivência do trauma específico ocorrido durante a infância concreta do cliente"], "feedback": "Na cadeira vazia, 'ser o pai' não é interpretar o pai real — é dar voz à figura paterna internalizada, que vive como parte da pessoa. O cliente descobre que carrega o pai dentro de si, que pode dialogar com essa parte, eventualmente integrá-la ou tomar distância dela com mais consciência.", "norm": "Perls (1969)"}]}, "5": {"label": "Nível 5 — Diferenciações e contemporâneos", "questions": [{"q": "A diferença essencial entre o trabalho gestáltico e o psicanalítico clássico está em:", "correct": 1, "opts": ["A Gestalt usa o divã, e a psicanálise, a cadeira frente a frente desde o início do tratamento", "A Gestalt pergunta o 'como' e foca no presente; a psicanálise busca o 'porquê' histórico", "A Gestalt usa transferência; a psicanálise rejeita esse conceito como teoricamente inútil para clínica", "A Gestalt é breve por princípio; a psicanálise sempre exige análise longa e diária para qualquer caso"], "feedback": "A psicanálise busca a causa histórica inconsciente do sintoma; a Gestalt investiga como o sintoma se atualiza na experiência presente. Não que a Gestalt ignore o passado — mas o trabalha pela via de como ele se faz presente no corpo, na voz, na relação aqui-agora.", "norm": "Yontef (1993)"}, {"q": "A diferença entre Gestalt-Terapia e Abordagem Centrada na Pessoa (Rogers) está em:", "correct": 0, "opts": ["A Gestalt usa experimentos e intervenções ativas; a ACP, escuta empática não-diretiva", "A Gestalt é uma abordagem psicodinâmica; a ACP, um ramo da terapia comportamental clássica", "A Gestalt é não-diretiva por princípio; a ACP intervém com experimentos ativos frequentes", "A Gestalt tem base religiosa explícita; a ACP é estritamente laica e cientificista por princípio"], "feedback": "Ambas são humanistas e valorizam a relação, mas o gestaltista intervém ativamente: propõe experimentos, sugere caminhos, dialoga sem desaparecer. O terapeuta rogeriano é não-diretivo por princípio — confia que a tendência atualizante do cliente faz o trabalho se a aceitação for genuína.", "norm": "Yontef (1993); Rogers (1957)"}, {"q": "A Gestalt-Terapia diverge da abordagem comportamental sobretudo por:", "correct": 2, "opts": ["Compartilhar o foco em mudança observável de comportamentos quantificáveis e mensuráveis", "Usar reforçamento positivo sistemático como principal técnica de mudança clínica estabelecida", "Privilegiar a experiência subjetiva fenomenológica, e não a contingência ambiental", "Aplicar protocolos manualizados breves baseados em evidências experimentais robustas atualizadas"], "feedback": "O comportamentalismo analisa a relação organismo-ambiente em termos de contingências, antecedentes e consequências. A Gestalt parte da experiência vivida em primeira pessoa — sente, percebe, contata. São perguntas diferentes, métodos diferentes, ontologias diferentes — embora ambas se afastem da escuta puramente interpretativa.", "norm": "Yontef (1993)"}, {"q": "A vertente 'dialógico-relacional' da Gestalt (Yontef, Jacobs, Hycner) caracteriza-se por:", "correct": 3, "opts": ["Retomar fielmente o estilo confrontativo e provocador típico do Perls dos anos 60", "Privilegiar exclusivamente o trabalho com cadeira vazia e os jogos clássicos da Gestalt", "Reduzir o uso de experimentos em favor de interpretação freudiana detalhada do material", "Enfatizar a relação terapêutica como espaço primário de cura, inspirada em Buber"], "feedback": "A vertente dialógico-relacional contemporânea (anos 80 em diante) desloca o eixo: menos confrontação no estilo Perls de Esalen, mais ênfase no encontro entre duas pessoas. A relação não é só o cenário do trabalho — é o próprio trabalho. Yontef, Hycner e Lynne Jacobs são as principais referências.", "norm": "Yontef (1993); Hycner & Jacobs (1995)"}, {"q": "A contribuição de Erving e Miriam Polster à Gestalt-Terapia inclui:", "correct": 0, "opts": ["Sistematização da teoria da Gestalt-Terapia em obra-chave dos anos 1970", "Fundação da primeira escola brasileira de formação em Gestalt-Terapia no nordeste", "Crítica radical aos conceitos de figura e fundo, propondo abandoná-los inteiramente", "Tradução pioneira dos textos de Buber para o inglês americano clínico contemporâneo"], "feedback": "Gestalt Therapy Integrated (1973), de Erving e Miriam Polster, foi central para sistematizar a abordagem para além do estilo de Perls em Esalen. A obra detalha os ajustamentos de contato, o ciclo da experiência e o uso clínico do experimento — base teórica que ainda fundamenta muito do ensino atual.", "norm": "Polster & Polster (1973)"}, {"q": "Joseph Zinker é especialmente lembrado na Gestalt-Terapia pelo trabalho com:", "correct": 2, "opts": ["Crítica filosófica radical aos pressupostos existencialistas e dialógicos da abordagem", "Avaliação psicométrica padronizada dos resultados clínicos obtidos em Gestalt-Terapia", "Processo criativo, casais e o experimento como obra de arte", "Comparação sistemática entre a Gestalt-Terapia e a terapia cognitiva clássica de Beck"], "feedback": "Zinker é referência em duas frentes: o livro Creative Process in Gestalt Therapy (1977), que pensa o experimento como composição artística, e o trabalho com casais (In Search of Good Form, 1994), aplicando o ciclo da experiência à relação. Estilo elegante, lírico — distinto do Perls de Esalen.", "norm": "Zinker (1977, 1994)"}, {"q": "Jean-Marie Robine é referência importante na:", "correct": 1, "opts": ["Tradição estadunidense da Gestalt iniciada pelo grupo de Esalen na década de 60 originalmente", "Gestalt-Terapia francesa contemporânea, com forte ênfase teórica e fenomenológica", "Versão asiática da Gestalt, integrada ao zen-budismo desde os anos 80 do século passado já", "Vertente brasileira da Gestalt, especialmente difundida nos estados da região sul do país"], "feedback": "Robine é o principal teórico francês contemporâneo, com obras que aprofundam o conceito de self goodmaniano e a base fenomenológica da Gestalt. Sua leitura é dialógica e filosoficamente densa — leitura obrigatória para quem se interessa pela vertente teórica europeia da abordagem.", "norm": "Robine (2006)"}, {"q": "Entre os principais nomes da consolidação da Gestalt-Terapia no Brasil, estão:", "correct": 0, "opts": ["Therezinha Tellegen, Jorge Ponciano Ribeiro e Adriano Holanda, entre outros nomes", "Carl Rogers, Abraham Maslow e Rollo May — pais fundadores da abordagem brasileira", "Fritz Perls, Laura Posner Perls e Paul Goodman, todos exilados no Brasil em 1960", "Jacques Lacan e Maud Mannoni, com formação de discípulos diretos em São Paulo desde 1970"], "feedback": "Therezinha Tellegen (SP) foi pioneira na introdução da Gestalt no Brasil; Jorge Ponciano Ribeiro (UnB) estruturou parte importante do ensino acadêmico; Adriano Holanda é referência fenomenológica contemporânea. Outros: Aguiar, Yontef nas formações brasileiras, Erthal, Frazão. Tradição local rica e diversa.", "norm": "Ribeiro (1985); Tellegen (1984); Holanda (2014)"}, {"q": "Uma crítica frequente e por vezes injusta à Gestalt-Terapia é a de que ela:", "correct": 3, "opts": ["Não tem teoria nenhuma — o que é falso, pois a base teórica é robusta e densa quando bem ensinada", "Reduz-se à cadeira vazia, sendo apenas técnica — quando é, na verdade, uma abordagem completa", "É excessivamente complexa do ponto de vista teórico, dificultando o ensino na graduação brasileira", "É apenas um conjunto de truques e jogos sem base teórica nem evidência empírica"], "feedback": "A crítica do 'só técnica, sem teoria' é antiga e por vezes injusta — vinda de quem só conheceu a Gestalt pelas demonstrações de Perls em Esalen. A obra de 1951 (Perls, Hefferline, Goodman), Polster e Polster, Yontef, Robine, mostram quanto a teoria é densa. Mas é verdade que a difusão informal alimentou a crítica.", "norm": "Yontef (1993)"}, {"q": "Quanto à evidência empírica da Gestalt-Terapia, é correto afirmar que:", "correct": 2, "opts": ["Não existe estudo controlado algum publicado sobre a abordagem em qualquer país do mundo", "Foi declarada empiricamente inválida por revisões sistemáticas internacionais conclusivas recentemente", "Existem estudos de eficácia em vários quadros clínicos, com qualidade metodológica variável", "Possui o maior número absoluto de estudos randomizados entre todas as escolas existentes hoje"], "feedback": "Existem estudos — alguns randomizados, muitos de caso e quase-experimentais — em depressão, ansiedade, transtornos de personalidade, casais. Comparada à TCC, o volume é menor e a qualidade metodológica varia. Greenberg e colaboradores produziram boa parte da evidência da terapia experiencial, próxima da Gestalt.", "norm": "Strümpfel & Goldman (2002); Greenberg et al. (2008)"}]}, "6": {"label": "Nível 6 — Vinhetas clínicas", "questions": [{"q": "Cliente: 'Eu tenho que ser forte sempre, é o que meu pai me ensinou desde criança.' A leitura gestáltica primária é:", "correct": 0, "opts": ["Introjeção — o mandato paterno foi engolido sem ser mastigado, opera como dever interno", "Confluência — o cliente está fundido com o pai e perdeu a diferenciação entre os dois", "Retroflexão — está voltando contra si o impulso de pedir ajuda quando se sente fraco", "Projeção — atribui ao pai uma exigência que pertence, na verdade, a si próprio"], "feedback": "O 'tenho que', somado à referência a uma figura externa que 'ensinou', é a marca clássica da introjeção. A regra opera como verdade interna sem ter sido digerida. Trabalho gestáltico: 'experimente dizer — eu tenho que ser forte sempre. Como é dizer isso? Você concorda? Em que situações?'", "norm": "Perls (1969); Yontef (1993)"}, {"q": "Cliente: 'Toda vez que penso em enfrentar meu chefe, dou de cara com uma dor de cabeça forte.' A leitura gestáltica é:", "correct": 2, "opts": ["Confluência — o cliente apaga sua diferença em relação ao chefe e perde sua voz própria em sessão", "Deflexão — desvia do contato com o chefe por meio de queixas sobre dor física constante e crônica", "Retroflexão — vira contra o próprio corpo o impulso de enfrentamento que não dirige ao chefe", "Egotismo — observa-se de fora analisando a relação, sem mergulhar afetivamente nela genuinamente"], "feedback": "Quadro clássico de retroflexão: o impulso de enfrentar — que envolveria tensão muscular, energia para a ação — não chega ao chefe e volta contra o próprio corpo, virando dor de cabeça. Trabalho possível: dar voz à dor ('o que a dor diria, se falasse?'), explorar a raiva contida, propor a cadeira vazia com o chefe.", "norm": "Perls, Hefferline & Goodman (1951)"}, {"q": "Cliente fala de uma perda; quando o terapeuta convida a sentir a tristeza, ele faz piada e muda de assunto. Trata-se de:", "correct": 1, "opts": ["Confluência — funde-se ao tom esperado da sessão, sem qualquer voz própria autêntica no encontro", "Deflexão — desvia o contato com a tristeza pelo humor e troca de assunto", "Introjeção — engoliu a regra externa de 'não chorar', operando dever moral introjetado em seu interior", "Retroflexão — volta contra si próprio o impulso natural de chorar a perda recentemente sofrida"], "feedback": "Deflexão típica: o impulso emocional (tristeza) está vindo, e o cliente o desvia antes que chegue ao contato — via humor, mudança de assunto, generalização. Não é negar o sentimento (recalque), nem voltá-lo contra si (retroflexão) — é dissipar. Convidar de volta: 'percebi que rimos quando você ia falar do funeral. Como é parar aqui?'", "norm": "Polster & Polster (1973)"}, {"q": "Sempre que o terapeuta pergunta o que o cliente sente, ele responde 'a gente fica meio assim, sabe?', evitando o 'eu'. Leitura:", "correct": 3, "opts": ["Retroflexão — virou contra si o impulso de afirmar uma posição própria no encontro relacional", "Egotismo — observa-se de fora como objeto e mantém uma rigidez excessiva no contato genuíno", "Projeção — atribui ao terapeuta o desconforto de não conseguir se expressar com clareza alguma", "Confluência — apaga a fronteira eu/outro e dilui a própria voz no genérico"], "feedback": "Confluência na linguagem: 'a gente', 'as pessoas', 'todo mundo' — em lugar do 'eu'. Apaga a singularidade do que sente, diluindo no coletivo. Convite gestáltico simples e potente: 'experimenta trocar — em vez de a gente fica meio assim, diga eu fico meio assim. Como é?'", "norm": "Yontef (1993)"}, {"q": "Cliente: 'Eu sei que devia fazer academia, eu prometi, mas no fim do dia sempre arranjo desculpa e não vou.' Leitura:", "correct": 0, "opts": ["Polaridade top-dog / under-dog — exigente moralista interno versus parte que esquiva e adia", "Confluência com o ideal social de corpo, sem qualquer diferenciação subjetiva relevante presente", "Egotismo — observa-se de fora julgando o próprio desempenho sem qualquer contato afetivo real", "Introjeção — engoliu a regra externa sem mastigá-la nem questioná-la criticamente em si mesmo"], "feedback": "Diálogo entre top-dog ('devia', 'prometi') e under-dog ('sempre arranjo desculpa') — clássico. Note que o top-dog ganha em força moral, mas o under-dog ganha sempre na prática. Cadeira vazia entre as duas partes é o caminho gestáltico mais direto: cada uma fala, cada uma escuta a outra, eventual integração emerge.", "norm": "Perls (1969)"}, {"q": "Cliente: 'Acho que minha questão é o apego inseguro evitativo, fundamentado em uma falha narcísica precoce.' O terapeuta percebe:", "correct": 2, "opts": ["Awareness avançada — o cliente compreende com clareza sua dinâmica e está pronto para a alta clínica", "Confluência com o discurso terapêutico — o cliente se identifica plenamente com a teoria psicológica", "Egotismo / zona intermediária dominante — explica a si mesmo sem contato sensorial-afetivo", "Introjeção — engoliu a teoria psicológica como verdade, sem realmente assimilá-la criticamente em si"], "feedback": "O cliente teoriza muito (zona intermediária) e fica longe do corpo (interna) e do contato (externa). Sabe o nome da própria dinâmica, mas isso não toca o sofrimento — é egotismo, observação distanciada de si. Movimento gestáltico: 'tudo isso que você falou tem nome. E como é, agora, sentir isso no corpo?'", "norm": "Yontef (1993)"}, {"q": "Cliente reclama da mãe controladora há sessões, mas nunca se permite sentir raiva. Experimento gestáltico apropriado seria:", "correct": 1, "opts": ["Aplicar protocolo cognitivo de reestruturação das crenças sobre a figura materna controladora persistente", "Convidar o cliente a colocar a mãe na cadeira vazia e dizer o que precisa dizer", "Indicar tarefa para casa de listar dez qualidades positivas que vê hoje na figura da própria mãe", "Interpretar para o cliente que sua mãe representa, na verdade, o conflito edípico precoce não resolvido"], "feedback": "O experimento clássico aqui: cadeira vazia com a mãe, dizendo o que nunca foi dito. Não para confrontar a mãe real — para dar voz à parte interna que carrega o ressentimento. Frequentemente, no diálogo, emerge tristeza por trás da raiva, ou medo da raiva, ou ambivalência — material rico de trabalho.", "norm": "Perls (1969); Zinker (1977)"}, {"q": "Cliente fala da carreira por 30 minutos, mas o corpo enrijece toda vez que cita o nome da esposa. A figura emergente é:", "correct": 0, "opts": ["A tensão corporal e o nome da esposa — material que insiste em aparecer no contato", "A carreira profissional do cliente — tema que ele escolheu trazer formalmente à sessão semanal hoje", "A história de infância do cliente — provável raiz inconsciente da tensão observada no presente", "O diagnóstico estrutural do paciente — necessário para qualquer intervenção responsável e ética"], "feedback": "A figura, para a Gestalt, é o que emerge com mais saliência no encontro — não necessariamente o que o cliente trouxe verbalmente. O corpo enrijecer quando cita a esposa é figura nítida e insiste. Trabalho gestáltico: 'percebo o seu ombro tensionando agora. Repare. O que aparece? O que o corpo está fazendo?'", "norm": "Perls, Hefferline & Goodman (1951); Yontef (1993)"}, {"q": "Cliente revive um trauma de infância. O terapeuta gestaltista, fiel à abordagem, intervém:", "correct": 3, "opts": ["'Vamos identificar as crenças centrais que se formaram naquele momento difícil da sua infância passada'", "'Pode me contar mais detalhes do que aconteceu, ano por ano daquela época da vida pregressa'", "'Aquilo foi tão difícil, mas hoje você está adulto e seguro, em outro lugar e momento da vida'", "'Como é, agora, sentir o que sente? O que aparece no seu corpo aqui-agora?'"], "feedback": "A intervenção gestáltica não busca reconstruir o evento passado nem reassegurar racionalmente o presente — trabalha como o trauma se atualiza aqui-agora, no corpo, na voz, na relação com o terapeuta. O passado vira presente terapêutico via experiência sentida, não via narrativa detalhada do que aconteceu.", "norm": "Yontef (1993); Kepner (1995)"}, {"q": "Cliente é hiperatencioso com o terapeuta — leva mimos, pergunta da família, oferece ajuda. Padrão gestáltico mais ajustado:", "correct": 2, "opts": ["Confluência — apaga a fronteira eu/outro e desaparece como pessoa singular no encontro relacional", "Introjeção — engoliu a regra de que se deve ser sempre cuidadoso e atencioso socialmente com outros", "Proflexão — faz ao outro o cuidado que gostaria de receber de volta para si mesmo", "Retroflexão — voltou contra si o impulso natural de receber cuidado dos outros próximos e queridos"], "feedback": "Proflexão (Crocker, 1981): faz ao outro o que gostaria que fosse feito a si. O cliente que cuida muito do terapeuta frequentemente teve sua necessidade de cuidado desatendida cedo na vida — e expressa isso 'pela porta dos fundos', cuidando do outro. Trabalho: trazer isso à awareness com delicadeza.", "norm": "Crocker (1981); Yontef (1993)"}]}};
+const LEVEL_DESC = {"1": "Fundamentos", "2": "Conceitos centrais", "3": "Ajustamentos de contato", "4": "Técnica e método", "5": "Diferenciações e contemporâneos", "6": "Vinhetas clínicas"};
+const MAX_LEVEL = 6;
+let unlocked = {"1":true,"2":false,"3":false,"4":false,"5":false,"6":false};
+let completed = {"1":false,"2":false,"3":false,"4":false,"5":false,"6":false};
+const SAVE_KEY = "pq_gestalt_v1";
+function salvarProgresso(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({c:completed})); }catch(e){} }
+(function(){ try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(s&&s.c){ for(const k in completed){ if(s.c[k]){ completed[k]=true; unlocked[k]=true; const n=(+k)+1; if(n<=MAX_LEVEL) unlocked[n]=true; } } } }catch(e){} })();
+let state = { currentLevel: null, currentQ: 0, score: 0, answered: false, lastPassed: false };
+
+function startLevel(lvl) {
+  if (!LEVELS[lvl] || !unlocked[lvl]) return;
+  state.currentLevel = lvl; state.currentQ = 0; state.score = 0; state.answered = false;
+  document.getElementById('level-select').style.display = 'none';
+  document.getElementById('completion-banner').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('quiz-level-label').textContent = `Nível ${lvl}`;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const level = LEVELS[state.currentLevel];
+  const q = level.questions[state.currentQ];
+  const total = level.questions.length;
+  state.answered = false;
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('question-counter').textContent = `Pergunta ${state.currentQ + 1} de ${total}`;
+  document.getElementById('progress-fill').style.width = `${(state.currentQ / total) * 100}%`;
+  document.getElementById('question-text').textContent = q.q;
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(i, btn);
+    list.appendChild(btn);
+  });
+}
+
+function selectOption(idx, btn) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = LEVELS[state.currentLevel].questions[state.currentQ];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+  const feedbackBox = document.getElementById('feedback-box');
+  if (idx === q.correct) {
+    state.score++;
+    btn.classList.add('correct');
+    feedbackBox.className = 'feedback-box correct';
+    document.getElementById('feedback-label').textContent = '✓ Correto';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('reveal-correct');
+    feedbackBox.className = 'feedback-box wrong';
+    document.getElementById('feedback-label').textContent = '✗ Incorreto';
+  }
+  const normHtml = q.norm ? `<span class="feedback-norm">📌 Base: ${q.norm}</span>` : '';
+  document.getElementById('feedback-text').innerHTML = q.feedback + normHtml;
+  feedbackBox.style.display = 'block';
+  const nextBtn = document.getElementById('next-btn');
+  const isLast = state.currentQ === LEVELS[state.currentLevel].questions.length - 1;
+  nextBtn.textContent = isLast ? 'Ver resultado →' : 'Próxima pergunta →';
+  nextBtn.style.display = 'block';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= LEVELS[state.currentLevel].questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('share-btn').style.display = 'inline-block';
+  const lvl = state.currentLevel;
+  const total = LEVELS[lvl].questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  const passed = pct >= PASS;
+  state.lastPassed = passed;
+  document.getElementById('result-score').textContent = `${state.score}/${total}`;
+  document.getElementById('result-score-label').textContent = `${pct}% de acerto`;
+  let emoji, title, msg;
+  if (pct === 100) { emoji = '🏆'; title = 'Perfeito!'; msg = 'Gabaritou — fundamentos da Gestalt e ajustamentos de contato na ponta da língua.'; }
+  else if (pct >= PASS) { emoji = '🎯'; title = 'Aprovado!'; msg = 'Sólido. Revise os itens que escaparam e siga em frente com confiança.'; }
+  else { emoji = '📖'; title = 'Revisar antes de continuar'; msg = `Abaixo de ${PASS}%. Revise o conteúdo deste nível e tente novamente — é preciso ${PASS}% para desbloquear o próximo.`; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-message').textContent = msg;
+
+  if (passed) {
+    completed[lvl] = true;
+    if (lvl < MAX_LEVEL) unlocked[lvl + 1] = true;
+    salvarProgresso();
+  }
+  const nextBtn = document.getElementById('next-level-btn');
+  if (lvl >= MAX_LEVEL) {
+    nextBtn.textContent = passed ? 'Módulo concluído ✓' : 'Refazer para concluir';
+    nextBtn.disabled = passed;
+  } else {
+    nextBtn.textContent = 'Próximo nível →';
+    nextBtn.disabled = !passed;
+  }
+  updateLevelCards();
+}
+
+function updateLevelCards() {
+  for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+    const card = document.getElementById('card-' + lvl);
+    const status = document.getElementById('status-' + lvl);
+    card.classList.remove('completed', 'locked');
+    card.onclick = null;
+    if (completed[lvl]) {
+      card.classList.add('completed');
+      status.className = 'level-status done';
+      status.textContent = '✓ Concluído';
+      card.onclick = () => startLevel(lvl);
+    } else if (unlocked[lvl]) {
+      status.className = 'level-status available';
+      status.textContent = 'Disponível';
+      card.onclick = () => startLevel(lvl);
+    } else {
+      card.classList.add('locked');
+      status.className = 'level-status locked-txt';
+      status.textContent = '🔒 Bloqueado';
+    }
+  }
+}
+
+function retryLevel() { startLevel(state.currentLevel); }
+
+function goNextLevel() {
+  const next = state.currentLevel + 1;
+  if (next <= MAX_LEVEL && unlocked[next]) startLevel(next);
+  else backToMenu();
+}
+
+function backToMenu() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('level-select').style.display = 'block';
+  updateLevelCards();
+  const allDone = Object.keys(completed).every(k => completed[k]);
+  document.getElementById('completion-banner').style.display = allDone ? 'block' : 'none';
+}
+
+function aplicarAcesso() {
+  if (MODO === "demo" && !GRATIS_NA_DEMO) {
+    document.getElementById('level-select').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('paywall').style.display = 'block';
+    var btn = document.getElementById('btn-venda');
+    if (LINK_VENDA && LINK_VENDA !== "#") {
+      btn.setAttribute('href', LINK_VENDA);
+    } else {
+      btn.style.opacity = '.55';
+      btn.style.cursor = 'not-allowed';
+      btn.onclick = function (e) { e.preventDefault(); };
+      document.getElementById('aviso-link').style.display = 'block';
+    }
+  }
+}
+aplicarAcesso();
+updateLevelCards();
+
+/* ===== COMPARTILHAR RESULTADO ===== */
+const MODULO_NOME = "Gestalt-Terapia";
+const URL_SHARE = "https://psico-quiz-six.vercel.app";
+async function compartilharResultado() {
+  if (!state || !state.currentLevel) return;
+  const lvl = state.currentLevel;
+  const total = LEVELS[lvl].questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  const texto = `🧠 Acertei ${state.score}/${total} (${pct}%) em ${MODULO_NOME} (Nível ${lvl}) no PsicoQuiz\n\n${URL_SHARE}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'PsicoQuiz · ' + MODULO_NOME, text: texto });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texto);
+      alert('Resultado copiado! Cole onde quiser compartilhar.');
+    } else {
+      prompt('Copie o texto abaixo:', texto);
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    try {
+      await navigator.clipboard.writeText(texto);
+      alert('Resultado copiado!');
+    } catch (e2) {
+      prompt('Copie o texto abaixo:', texto);
+    }
+  }
+}
+</script>
+<footer style="width:100%; max-width:720px; text-align:center; margin-top:40px; padding-top:18px; border-top:1px solid var(--border); font-size:12px; color:var(--text-dimmer); line-height:1.6;">
+  Claudio Marinho de Albuquerque · CRP-02/20303
+</footer>
+</body>
+</html>
