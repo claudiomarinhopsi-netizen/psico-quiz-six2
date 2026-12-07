@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Abordagem Fenomenológico-Existencial: 60 questões com feedback explicativo. Para estudantes e profissionais de psicologia, concursos e estudo continuado em PT-BR.">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PsicoQuiz">
+  <meta property="og:title" content="PsicoQuiz · Abordagem Fenomenológico-Existencial">
+  <meta property="og:description" content="Abordagem Fenomenológico-Existencial: 60 questões com feedback explicativo. Para estudantes e profissionais de psicologia, concursos e estudo continuado em PT-BR.">
+  <meta property="og:image" content="https://acesso-aluno-9fk3.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://acesso-aluno-9fk3.vercel.app/quiz_fenomenologia_existencial.html">
+  <meta property="og:locale" content="pt_BR">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PsicoQuiz · Abordagem Fenomenológico-Existencial">
+  <meta name="twitter:description" content="Abordagem Fenomenológico-Existencial: 60 questões com feedback explicativo. Para estudantes e profissionais de psicologia, concursos e estudo continuado em PT-BR.">
+  <meta name="twitter:image" content="https://acesso-aluno-9fk3.vercel.app/og-image.png">
+
+  <title>Quiz Fenomenológico-Existencial — Husserl, Heidegger, Sartre e Frankl</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117; --surface: #181c27; --surface2: #1f2535; --border: #2a3045;
+    --accent: #4f8ef7; --accent2: #7c5cbf; --success: #3ecf8e; --error: #f75f5f;
+    --warning: #f7b955; --text: #e8eaf0; --text-dim: #8892a4; --text-dimmer: #4a5568;
+    --radius: 14px; --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 400; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 60px; }
+  .module-header { width: 100%; max-width: 720px; margin-bottom: 32px; text-align: center; }
+  .module-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); background: rgba(79,142,247,.12); border: 1px solid rgba(79,142,247,.25); border-radius: 20px; padding: 4px 14px; margin-bottom: 14px; }
+  .module-title { font-family: 'DM Serif Display', serif; font-size: clamp(28px, 6vw, 42px); line-height: 1.15; color: var(--text); margin-bottom: 8px; }
+  .module-title em { font-style: italic; color: var(--accent); }
+  .module-subtitle { font-size: 15px; color: var(--text-dim); font-weight: 300; }
+  #level-select { width: 100%; max-width: 720px; }
+  .levels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+  .level-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px 14px; cursor: pointer; transition: all .2s ease; text-align: center; position: relative; overflow: hidden; }
+  .level-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
+  .level-card.l1::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l2::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l3::before { background: linear-gradient(135deg, rgba(79,142,247,.08), transparent); }
+  .level-card.l4::before { background: linear-gradient(135deg, rgba(247,185,85,.08), transparent); }
+  .level-card.l5::before { background: linear-gradient(135deg, rgba(124,92,191,.08), transparent); }
+  .level-card.l6::before { background: linear-gradient(135deg, rgba(62,207,142,.08), transparent); }
+  .level-card:hover:not(.locked)::before { opacity: 1; }
+  .level-card:hover:not(.locked) { border-color: rgba(79,142,247,.4); transform: translateY(-2px); }
+  .level-card.locked { opacity: .4; cursor: not-allowed; }
+  .level-card.completed { border-color: var(--success); }
+  .level-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+  .level-name { font-family: 'DM Serif Display', serif; font-size: 15px; margin-bottom: 3px; }
+  .level-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+  .level-status { margin-top: 8px; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .level-status.done { color: var(--success); }
+  .level-status.locked-txt { color: var(--text-dimmer); }
+  .level-status.available { color: var(--accent); }
+  #quiz-screen { width: 100%; max-width: 720px; display: none; }
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .back-btn { background: none; border: 1px solid var(--border); color: var(--text-dim); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all .2s; }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-level-badge { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 6px; width: 100%; margin-bottom: 28px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s ease; }
+  .question-counter { font-size: 12px; color: var(--text-dimmer); margin-bottom: 10px; text-align: right; }
+  .question-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 28px 24px; margin-bottom: 16px; }
+  .question-text { font-family: 'DM Serif Display', serif; font-size: clamp(16px, 3.5vw, 21px); line-height: 1.4; color: var(--text); }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px 18px; text-align: left; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; transition: all .18s ease; display: flex; align-items: flex-start; gap: 12px; line-height: 1.45; }
+  .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; min-width: 24px; border-radius: 6px; background: var(--surface2); font-size: 12px; font-weight: 600; color: var(--text-dim); transition: all .18s; }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,142,247,.06); }
+  .option-btn:hover:not(:disabled) .option-letter { background: var(--accent); color: #fff; }
+  .option-btn.correct { border-color: var(--success); background: rgba(62,207,142,.08); }
+  .option-btn.correct .option-letter { background: var(--success); color: #fff; }
+  .option-btn.wrong { border-color: var(--error); background: rgba(247,95,95,.08); }
+  .option-btn.wrong .option-letter { background: var(--error); color: #fff; }
+  .option-btn.reveal-correct { border-color: var(--success); background: rgba(62,207,142,.05); opacity: .7; }
+  .option-btn:disabled { cursor: default; }
+  .feedback-box { border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 16px; font-size: 14px; line-height: 1.6; display: none; animation: slideUp .25s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct { background: rgba(62,207,142,.1); border: 1px solid rgba(62,207,142,.3); color: #a8f0cf; }
+  .feedback-box.wrong { background: rgba(247,95,95,.1); border: 1px solid rgba(247,95,95,.3); color: #ffa8a8; }
+  .feedback-label { font-weight: 600; font-size: 13px; letter-spacing: .04em; margin-bottom: 5px; text-transform: uppercase; }
+  .feedback-norm { display: block; margin-top: 8px; font-size: 12px; color: var(--text-dim); font-style: italic; }
+  .next-btn { width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: var(--radius-sm); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; padding: 15px; cursor: pointer; transition: opacity .2s, transform .2s; display: none; }
+  .next-btn:hover { opacity: .9; transform: translateY(-1px); }
+  #result-screen { width: 100%; max-width: 720px; display: none; text-align: center; }
+  .result-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 40px 28px; }
+  .result-emoji { font-size: 52px; margin-bottom: 16px; display: block; }
+  .result-title { font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 8px; }
+  .result-score { font-size: 48px; font-weight: 600; color: var(--accent); margin: 16px 0 4px; }
+  .result-score-label { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; }
+  .result-message { font-size: 15px; color: var(--text-dim); line-height: 1.6; margin-bottom: 28px; max-width: 460px; margin-left: auto; margin-right: auto; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-outline { background: none; border: 1.5px solid var(--border); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; transition: all .2s; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; padding: 12px 22px; border-radius: var(--radius-sm); cursor: pointer; }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+  #completion-banner { width: 100%; max-width: 720px; display: none; background: linear-gradient(135deg, rgba(62,207,142,.12), rgba(79,142,247,.08)); border: 1.5px solid rgba(62,207,142,.3); border-radius: var(--radius); padding: 24px; text-align: center; margin-top: 20px; }
+  #completion-banner h3 { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px; color: var(--success); }
+  #completion-banner p { font-size: 14px; color: var(--text-dim); }
+  @media (max-width: 520px) { .levels-grid { grid-template-columns: repeat(2, 1fr); } .question-card { padding: 20px 16px; } .option-btn { padding: 12px 14px; font-size: 13px; } }
+</style>
+</head>
+<body>
+
+<header class="module-header">
+  <div class="module-tag">Módulo 22 · Abordagens Clínicas</div>
+  <h1 class="module-title">Fenomenológico-<em>Existencial</em></h1>
+  <p class="module-subtitle">Husserl, Heidegger, Daseinsanalyse, Sartre e Frankl · 60 questões · 6 níveis</p>
+</header>
+
+<div id="level-select">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div class="levels-grid">
+    <div class="level-card l1" id="card-1" onclick="startLevel(1)">
+      <span class="level-icon">🔍</span>
+      <div class="level-name">Nível 1</div>
+      <div class="level-desc">Fundamentos da fenomenologia</div>
+      <div class="level-status available" id="status-1">Disponível</div>
+    </div>
+    <div class="level-card l2 locked" id="card-2">
+      <span class="level-icon">🌍</span>
+      <div class="level-name">Nível 2</div>
+      <div class="level-desc">Heidegger e a Daseinsanalyse</div>
+      <div class="level-status locked-txt" id="status-2">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l3 locked" id="card-3">
+      <span class="level-icon">⏳</span>
+      <div class="level-name">Nível 3</div>
+      <div class="level-desc">Existencialistas e logoterapia</div>
+      <div class="level-status locked-txt" id="status-3">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l4 locked" id="card-4">
+      <span class="level-icon">⚖️</span>
+      <div class="level-name">Nível 4</div>
+      <div class="level-desc">Distinções que caem em prova</div>
+      <div class="level-status locked-txt" id="status-4">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l5 locked" id="card-5">
+      <span class="level-icon">🩺</span>
+      <div class="level-name">Nível 5</div>
+      <div class="level-desc">Clínica e casos</div>
+      <div class="level-status locked-txt" id="status-5">🔒 Bloqueado</div>
+    </div>
+    <div class="level-card l6 locked" id="card-6">
+      <span class="level-icon">🎓</span>
+      <div class="level-name">Nível 6</div>
+      <div class="level-desc">Precisão avançada</div>
+      <div class="level-status locked-txt" id="status-6">🔒 Bloqueado</div>
+    </div>
+  </div>
+
+  <div id="completion-banner">
+    <h3>🎓 Módulo Concluído!</h3>
+    <p>Você percorreu os 6 níveis da abordagem fenomenológico-existencial — de Husserl e Heidegger à logoterapia, à clínica e aos detalhes que separam autores parecidos.</p>
+  </div>
+</div>
+
+<div id="paywall" style="display:none; width:100%; max-width:720px; text-align:center;">
+  <a href="./index.html" class="back-btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-bottom:18px;">← Todos os módulos</a>
+  <div style="background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:36px 26px;">
+    <div style="font-size:42px; margin-bottom:10px;">🔒</div>
+    <h2 style="font-family:'DM Serif Display',serif; font-size:25px; margin-bottom:6px; color:var(--text);">Abordagem Fenomenológico-Existencial · Premium</h2>
+    <p style="font-size:13px; color:var(--accent); font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-bottom:22px;">6 níveis · 60 questões com feedback explicativo</p>
+    <ul style="list-style:none; max-width:430px; margin:0 auto 28px; text-align:left;"><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 1 — Fundamentos da fenomenologia</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 2 — Heidegger e a Daseinsanalyse</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 3 — Existencialistas e logoterapia</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 4 — Distinções que caem em prova</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 5 — Clínica e casos</li><li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:13.5px; color:var(--text-dim);">Nível 6 — Precisão avançada</li></ul>
+    <p style="font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dimmer); margin-bottom:12px;">— Questão de amostra —</p>
+    <div style="background:var(--surface2); border:1.5px solid var(--border); border-radius:var(--radius); padding:18px 16px; max-width:560px; margin:0 auto 24px; text-align:left;">
+      <p style="font-family:'DM Serif Display',serif; font-size:16px; line-height:1.45; margin-bottom:14px;">O lema fenomenológico de Husserl, &#x27;voltar às coisas mesmas&#x27;, expressa a proposta de:</p>
+      <div style="border:1.5px solid var(--success); background:rgba(62,207,142,.08); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--success);color:#fff;">A</span><span>Descrever os fenômenos como se dão à consciência, antes de teorias prévias</span></div><div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">B</span><span>Explicar os fenômenos psíquicos por suas causas fisiológicas e ambientais</span></div><div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">C</span><span>Interpretar os fenômenos a partir de um sentido oculto que os determina</span></div><div style="border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); padding:11px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.45; text-align:left;"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text-dim);">D</span><span>Medir os fenômenos com instrumentos que eliminem a subjetividade</span></div>
+      <div style="background:rgba(62,207,142,.1); border:1px solid rgba(62,207,142,.3); border-radius:var(--radius-sm); padding:13px 14px; margin-top:10px; font-size:13px; line-height:1.55; color:#a8f0cf;"><strong style="display:block; font-size:11px; letter-spacing:.05em; text-transform:uppercase; margin-bottom:4px;">✓ Feedback explicativo</strong>O lema convida a ir ao fenômeno tal como ele se mostra, deixando em suspenso teorias, explicações causais e interpretações prontas. Não é medir nem interpretar um sentido oculto: é descrever com rigor o que aparece à consciência.<br><span style="opacity:.8; font-size:12px;">📌 Base: Husserl — &#x27;às coisas mesmas&#x27;</span></div>
+    </div>
+  </div>
+    <p style="font-size:14.5px; color:var(--text-dim); line-height:1.65; max-width:470px; margin:0 auto 22px;">Cada questão segue esse padrão de feedback. O módulo de <strong style="color:var(--text);">TCC</strong> está grátis para você experimentar — este e os demais fazem parte da versão completa, com acesso vitalício e atualizações inclusas.</p>
+    <a id="btn-venda" class="btn-primary" style="display:inline-block; text-decoration:none;" href="#">Liberar acesso completo →</a>
+    <p style="font-size:12px; color:var(--text-dim); margin-top:12px;">Garantia de 7 dias · reembolso integral</p>
+    <p id="aviso-link" style="display:none; font-size:12px; color:var(--text-dimmer); margin-top:14px;">(configure o link de venda em <code>LINK_VENDA</code>)</p>
+  </div>
+</div>
+
+<div id="quiz-screen">
+  <div class="quiz-top">
+    <button class="back-btn" onclick="backToMenu()">← Voltar</button>
+    <span class="quiz-level-badge" id="quiz-level-label">Nível 1</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="question-counter" id="question-counter">Pergunta 1 de 10</div>
+  <div class="question-card">
+    <p class="question-text" id="question-text"></p>
+  </div>
+  <div class="options-list" id="options-list"></div>
+  <div class="feedback-box" id="feedback-box">
+    <div class="feedback-label" id="feedback-label"></div>
+    <div id="feedback-text"></div>
+  </div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima pergunta →</button>
+</div>
+
+<div id="result-screen">
+  <div class="result-card">
+    <span class="result-emoji" id="result-emoji"></span>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-score-label" id="result-score-label"></div>
+    <p class="result-message" id="result-message"></p>
+    <div class="result-actions">
+      <button class="btn-outline" onclick="retryLevel()">Tentar novamente</button>
+      <button class="btn-primary" id="next-level-btn" onclick="goNextLevel()">Próximo nível →</button>
+      <button class="btn-outline" id="share-btn" onclick="compartilharResultado()" style="display:none; margin-top:12px;">📤 Compartilhar resultado</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASS = 80;
+
+/* ===== CONTROLE DE ACESSO (freemium) =====================================
+   MODO = "demo"     -> versão PÚBLICA: módulo pago mostra só o convite de compra.
+   MODO = "completo" -> cópia da ÁREA DE MEMBROS (Kiwify): libera tudo.
+   Ao subir este arquivo na área de membros, troque MODO para "completo".   */
+const MODO = "completo";
+const GRATIS_NA_DEMO = false;   // true só no TCC (isca grátis)
+const LINK_VENDA = "https://pay.kiwify.com.br/Q4aZkkY";             // <- cole aqui o link de vendas da Kiwify
+/* ========================================================================= */
+const LEVELS = {"1": {"label": "Nível 1 — Fundamentos da fenomenologia", "questions": [{"q": "O lema fenomenológico de Husserl, 'voltar às coisas mesmas', expressa a proposta de:", "opts": ["Descrever os fenômenos como se dão à consciência, antes de teorias prévias", "Explicar os fenômenos psíquicos pelas suas causas fisiológicas e ambientais", "Interpretar os fenômenos a partir de um sentido oculto que os determina", "Medir os fenômenos com instrumentos que eliminem a subjetividade"], "correct": 0, "norm": "Husserl — 'às coisas mesmas'", "feedback": "O lema convida a ir ao fenômeno tal como ele se mostra, deixando em suspenso teorias, explicações causais e interpretações prontas. Não é medir nem interpretar um sentido oculto: é descrever com rigor o que aparece à consciência."}, {"q": "Na fenomenologia, a intencionalidade da consciência significa que:", "opts": ["A consciência age guiada por intenções voluntárias e propósitos", "Toda consciência é sempre consciência de algo, dirigida a um objeto", "A consciência contém dentro de si as cópias fiéis dos objetos externos", "Toda ação humana é planejada antes de ser executada no mundo"], "correct": 1, "norm": "intencionalidade — Brentano e Husserl", "feedback": "Intencionalidade não é 'ter intenção' no sentido de vontade: é a estrutura da consciência de estar sempre voltada para algo. A consciência não 'contém' cópias dos objetos — ela é relação com eles. Essa ideia derruba a separação rígida entre sujeito e mundo."}, {"q": "O conceito de intencionalidade, central em Husserl, foi tomado e reelaborado a partir da obra de:", "opts": ["Martin Heidegger", "Wilhelm Dilthey", "Jean-Paul Sartre", "Franz Brentano"], "correct": 3, "norm": "origem da intencionalidade", "feedback": "Husserl foi aluno de Brentano, que definia o psíquico pela intencionalidade. Husserl a transformou no eixo da fenomenologia. Heidegger e Sartre vieram depois e partiram de Husserl; Dilthey é a referência da distinção entre explicar e compreender."}, {"q": "A epoché, ou redução fenomenológica, consiste em:", "opts": ["Pôr entre parênteses a atitude natural e os pressupostos sobre o fenômeno", "Eliminar da consciência os conteúdos ligados à experiência afetiva e corporal", "Negar a existência do mundo exterior até prová-la pela razão", "Duvidar metodicamente de tudo até chegar a uma certeza indubitável"], "correct": 0, "norm": "epoché husserliana", "feedback": "Epoché é suspensão, não negação: o fenomenólogo não diz que o mundo não existe, apenas deixa de lado juízos e crenças prévias para olhar o fenômeno como ele se apresenta. Confundi-la com a dúvida cartesiana é pegadinha comum."}, {"q": "No método fenomenológico, a 'intuição' designa:", "opts": ["Uma percepção extrassensorial, que vai além dos cinco sentidos", "Um palpite pessoal, sem base na experiência vivida", "Um raciocínio dedutivo que parte de premissas gerais", "A apreensão imediata do fenômeno tal como ele se apresenta"], "correct": 3, "norm": "intuição fenomenológica", "feedback": "Para a fenomenologia, intuição é o contato direto com o fenômeno, a forma como ele se dá à consciência. Não é algo místico nem raciocínio lógico. Esse ponto já caiu em prova de concurso exatamente com esses distratores."}, {"q": "A preocupação central de uma psicoterapia de base fenomenológico-existencial é:", "opts": ["Compreender a existência concreta da pessoa, e não teorias sobre ela", "Identificar as causas sociais que determinam o comportamento", "Tornar consciente o material recalcado por meio da interpretação analítica", "Modificar as conexões entre estímulos e respostas aprendidas"], "correct": 0, "norm": "postura clínica fenomenológico-existencial", "feedback": "A clínica fenomenológico-existencial busca compreender como a pessoa existe — seu modo de estar no mundo —, sem enquadrá-la em teorias prévias. As outras alternativas descrevem, respectivamente, a psicanálise, o behaviorismo e leituras sociais deterministas."}, {"q": "Para a abordagem fenomenológico-existencial, a relação terapêutica é entendida como:", "opts": ["Um vínculo neutro, que o terapeuta usa para reforçar comportamentos", "Um encontro técnico, em que o especialista aplica o método ao cliente", "Um espaço para interpretar os conteúdos a partir de uma teoria prévia", "Um encontro existencial, que não se reduz a um procedimento técnico"], "correct": 3, "norm": "relação terapêutica como encontro", "feedback": "A relação é vista como encontro entre existências, não como aplicação de técnica de um especialista sobre um objeto. Interpretações apriorísticas e explicações causais são justamente o que a abordagem procura suspender."}, {"q": "A fenomenologia, como método em psicologia, diferencia-se das abordagens naturalistas porque:", "opts": ["Dispensa qualquer rigor, valorizando apenas a opinião do terapeuta", "Restringe-se ao que é mensurável por instrumentos padronizados", "Busca o sentido da experiência vivida, e não suas causas", "Busca as causas da experiência, e não o seu sentido vivido"], "correct": 2, "norm": "fenomenologia × naturalismo", "feedback": "A fenomenologia não procura causas: descreve e compreende o sentido da experiência como é vivida. Isso não significa falta de rigor — Husserl queria uma 'ciência rigorosa' — mas um rigor de outra natureza, que critica o psicologismo e o naturalismo."}, {"q": "O 'mundo-da-vida' (Lebenswelt), em Husserl, refere-se:", "opts": ["Ao ambiente biológico necessário à sobrevivência do organismo", "Ao mundo vivido no cotidiano, anterior às construções da ciência", "Ao mundo interior e privado, separado da realidade externa", "Ao conjunto das leis naturais descobertas pelas ciências exatas e biológicas"], "correct": 1, "norm": "Lebenswelt — Husserl", "feedback": "O mundo-da-vida é o solo da experiência cotidiana, pré-reflexiva e compartilhada, do qual as ciências partem e que costumam esquecer. Não é um mundo interior isolado nem o meio biológico: é o mundo tal como o vivemos antes de teorizá-lo."}, {"q": "Fenomenologia e existencialismo, embora muitas vezes associados, distinguem-se porque:", "opts": ["A fenomenologia é norte-americana; o existencialismo, apenas alemão", "O existencialismo é um método de descrição; a fenomenologia, uma reflexão sobre a existência", "A fenomenologia é um método de descrição; o existencialismo, uma reflexão sobre a existência", "São a mesma corrente, criada por Husserl, com nomes diferentes"], "correct": 2, "norm": "fenomenologia × existencialismo", "feedback": "A fenomenologia (Husserl) é sobretudo um método para descrever como os fenômenos se dão à consciência. As filosofias da existência (Kierkegaard, Heidegger, Sartre) pensam a condição humana — liberdade, angústia, finitude — e muitas usam o método fenomenológico. A clínica junta as duas."}]}, "2": {"label": "Nível 2 — Heidegger e a Daseinsanalyse", "questions": [{"q": "Em Ser e Tempo (1927), Heidegger usa o termo Dasein para designar:", "opts": ["O eu individual, fechado em sua interioridade psíquica", "A consciência pura, separada do mundo que ela observa", "O ser humano como ser-aí, sempre já lançado num mundo", "O inconsciente coletivo, comum a toda a espécie humana"], "correct": 2, "norm": "Dasein — Heidegger", "feedback": "Dasein (ser-aí, também traduzido como 'presença') é o modo de ser do humano: alguém que já existe num mundo, em relação. Não é uma consciência isolada nem um eu fechado — é abertura ao mundo e aos outros."}, {"q": "A expressão 'ser-no-mundo', em Heidegger, indica que:", "opts": ["O mundo é uma construção mental, que existe só dentro do sujeito", "Homem e mundo formam uma estrutura única, não sujeito diante de objeto", "Homem e mundo são duas substâncias separadas, que depois se relacionam", "O homem ocupa um lugar no espaço físico, como os outros objetos"], "correct": 1, "norm": "ser-no-mundo", "feedback": "Ser-no-mundo é uma estrutura única: não há primeiro um sujeito e depois um mundo a ser conectado. O 'no' não é estar dentro de uma caixa, e sim habitar, estar familiarizado e envolvido. A ideia desmonta o dualismo sujeito-objeto."}, {"q": "Para Heidegger, a diferença entre angústia e medo é que:", "opts": ["O medo não tem objeto determinado; a angústia se dirige a algo específico", "Os dois são sinônimos, diferindo só na intensidade do sentimento", "A angústia é patológica; o medo é a forma saudável da mesma emoção", "A angústia não tem objeto determinado; o medo se dirige a algo específico"], "correct": 3, "norm": "angústia × medo — Heidegger", "feedback": "O medo se dirige a algo no mundo (um cão, uma prova). Na angústia, nada em particular ameaça: é o próprio ser-no-mundo que se mostra sem apoio. Por isso a angústia pode abrir a pessoa para suas possibilidades mais próprias — não é sintoma por definição."}, {"q": "O 'impessoal' (das Man) descrito por Heidegger corresponde:", "opts": ["Ao modo cotidiano de existir segundo o que 'se' faz e 'se' pensa", "A um quadro patológico de perda da identidade pessoal", "A um desvio moral de quem não assume suas responsabilidades", "À instância psíquica que reprime os desejos inconscientes do sujeito"], "correct": 0, "norm": "impessoal (das Man)", "feedback": "O impessoal (ou 'a-gente') é o modo como, no dia a dia, vivemos segundo o que 'se' faz. Heidegger insiste que isso não é defeito moral nem doença: é o modo mais imediato de existir. A questão clínica é quando a pessoa só vive assim e não se apropria da própria existência."}, {"q": "O 'ser-para-a-morte', em Heidegger, significa:", "opts": ["Que pensar na morte com frequência é sinal de ideação suicida", "Que a morte é a possibilidade mais própria, que singulariza cada um", "Que a vida só ganha valor depois que a morte acontece", "Que o ser humano deseja inconscientemente morrer, como uma pulsão de morte"], "correct": 1, "norm": "ser-para-a-morte", "feedback": "Ser-para-a-morte não é desejo de morrer nem ruminação mórbida: é reconhecer a finitude como possibilidade certa, intransferível e que ninguém pode viver por nós. Assumi-la pode tirar a pessoa do impessoal e abrir uma existência mais própria."}, {"q": "O 'cuidado' (Sorge), em Heidegger, designa:", "opts": ["Uma técnica terapêutica de acolhimento usada nas primeiras sessões clínicas", "Uma atitude moral de bondade, que se deve cultivar nas relações", "Um traço de personalidade presente só em pessoas mais empáticas", "A estrutura fundamental do Dasein, envolvido com o mundo e os outros"], "correct": 3, "norm": "cuidado (Sorge)", "feedback": "Para Heidegger, cuidado (ou 'cura') é o ser do Dasein: existir é já estar ocupado com coisas e preocupado com os outros. Não é virtude moral nem técnica: é estrutura ontológica. Daí a clínica daseinsanalítica falar em modos de cuidar."}, {"q": "O psiquiatra que primeiro usou o termo Daseinsanalyse, aplicando Heidegger à compreensão de pacientes, foi:", "opts": ["Ludwig Binswanger", "Medard Boss", "Rollo May", "Karl Jaspers"], "correct": 0, "norm": "Binswanger — origem da Daseinsanalyse", "feedback": "Ludwig Binswanger, psiquiatra suíço, partiu de Husserl e de Ser e Tempo e chamou seu trabalho de 'antropologia fenomenológica', depois Daseinsanalyse (década de 1940). Medard Boss veio em seguida, em diálogo direto com Heidegger. Jaspers e May pertencem a outras linhas."}, {"q": "Os Seminários de Zollikon, em que Heidegger dialogou com médicos e psiquiatras, foram organizados com:", "opts": ["Karl Jaspers", "Viktor Frankl", "Medard Boss", "Ludwig Binswanger"], "correct": 2, "norm": "Boss — Seminários de Zollikon", "feedback": "Medard Boss se correspondeu com Heidegger a partir de 1947 e organizou com ele os Seminários de Zollikon (1959–1969). Daí sua Daseinsanalyse ser considerada mais próxima do próprio Heidegger. Atribuir Zollikon a Binswanger é inversão clássica."}, {"q": "Os três modos de mundo — circundante (Umwelt), humano (Mitwelt) e próprio (Eigenwelt) — vêm de:", "opts": ["Heidegger, em Ser e Tempo, como estrutura do Dasein", "Binswanger, depois difundidos por May e Forghieri", "Frankl, como as três dimensões do ser humano", "Boss, nos Seminários de Zollikon com Heidegger"], "correct": 1, "norm": "três mundos — Binswanger", "feedback": "A divisão em mundo circundante, humano e próprio é de Binswanger; Rollo May a levou aos EUA e Yolanda Forghieri a popularizou no Brasil. Heidegger não a formulou, e Boss preferia não usá-la. As 'três dimensões' de Frankl são outra coisa (corpo, psique e espírito)."}, {"q": "A Daseinsanalyse, como clínica, entende o sofrimento psíquico principalmente como:", "opts": ["Resultado de aprendizagens erradas, a serem corrigidas", "Conflito entre instâncias psíquicas, a ser interpretado", "Restrição das possibilidades de existir e de se abrir ao mundo", "Desequilíbrio químico cerebral, a ser tratado só por fármacos"], "correct": 2, "norm": "sofrimento na Daseinsanalyse", "feedback": "Na Daseinsanalyse, adoecer é existir de modo restrito: a abertura ao mundo se estreita e as possibilidades se fecham. O trabalho clínico não interpreta conflitos nem corrige aprendizagens, mas ajuda a pessoa a ver e retomar seus modos de existir."}]}, "3": {"label": "Nível 3 — Existencialistas e logoterapia", "questions": [{"q": "Para Sartre, a fórmula 'a existência precede a essência' significa que:", "opts": ["O ser humano nasce com uma natureza fixa, que a vida revela", "A existência só ganha sentido se seguir uma essência humana universal", "A essência humana é dada por Deus antes de cada nascimento", "O ser humano primeiro existe e só depois se define pelo que faz"], "correct": 3, "norm": "Sartre — existência e essência", "feedback": "Para Sartre, não há natureza humana prévia: a pessoa se faz por suas escolhas. Inverter a fórmula ('a essência precede a existência') é a pegadinha mais comum — essa é justamente a visão essencialista que Sartre recusa."}, {"q": "A 'má-fé', em Sartre, é:", "opts": ["Desconfiar sistematicamente das intenções alheias", "Mentir aos outros para obter alguma vantagem pessoal", "Enganar a si mesmo para fugir da própria liberdade", "Agir com maldade consciente contra outra pessoa"], "correct": 2, "norm": "má-fé — Sartre", "feedback": "Má-fé é autoengano: a pessoa finge para si que não tem escolha ('eu sou assim', 'não tive saída') para não sentir o peso da liberdade. Não é mentir aos outros nem maldade. A frase 'condenado a ser livre' resume o que a má-fé tenta evitar."}, {"q": "Para Kierkegaard, considerado precursor da filosofia da existência, a angústia é:", "opts": ["O medo de um perigo concreto e bem identificável no ambiente", "Um sintoma de doença mental que precisa ser eliminado", "A culpa por desobedecer às normas da comunidade", "A vertigem da liberdade diante das próprias possibilidades"], "correct": 3, "norm": "angústia — Kierkegaard", "feedback": "Em O conceito de angústia (1844), Kierkegaard descreve a angústia como a 'vertigem da liberdade': o sentimento diante do possível, sem objeto definido. Diferente do medo, que tem objeto. Heidegger retomaria essa distinção."}, {"q": "A logoterapia, de Viktor Frankl, é chamada de 'terceira escola vienense de psicoterapia' porque:", "opts": ["Sucede a psicanálise de Freud e a psicologia individual de Adler", "Foi a terceira abordagem aprovada pelo conselho de Viena", "Une as três correntes anteriores num único modelo integrado", "Sucede a psicologia analítica de Jung e o behaviorismo de Watson"], "correct": 0, "norm": "logoterapia — terceira escola vienense", "feedback": "Freud (vontade de prazer) e Adler (vontade de poder) formam as duas primeiras escolas de Viena; Frankl propõe a terceira, centrada na vontade de sentido. Jung era suíço e não faz parte dessa contagem."}, {"q": "Para Frankl, a principal força motivadora do ser humano é:", "opts": ["A vontade de prazer", "A vontade de poder", "A vontade de sentido", "A busca de equilíbrio"], "correct": 2, "norm": "vontade de sentido — Frankl", "feedback": "Frankl coloca a vontade de sentido no centro da motivação humana, em contraste com a vontade de prazer de Freud e a vontade de poder de Adler. Quando ela é frustrada, surgem o vazio existencial e, às vezes, a neurose noogênica."}, {"q": "Para Frankl, o sentido pode ser encontrado por três caminhos de valores:", "opts": ["Trabalho, família e religião, nessa ordem exata de importância", "Corpo, psique e espírito, as três dimensões humanas", "Prazer, poder e reconhecimento dos outros", "Criação, vivência e atitude diante do sofrimento inevitável"], "correct": 3, "norm": "valores de criação, vivência e atitude", "feedback": "Os valores de criação (o que damos ao mundo), de vivência (o que recebemos — amor, beleza) e de atitude (como enfrentamos o sofrimento que não se pode evitar) são as vias de sentido. Corpo, psique e espírito são as dimensões do ser humano — outra lista."}, {"q": "A 'tríade trágica', em Frankl, é composta por:", "opts": ["Vazio, tédio e falta de sentido", "Angústia, desespero e culpa", "Sofrimento, culpa e morte", "Morte, liberdade e isolamento"], "correct": 2, "norm": "tríade trágica — Frankl", "feedback": "Sofrimento, culpa e morte são os aspectos inevitáveis da existência diante dos quais Frankl propõe o 'otimismo trágico'. Morte, liberdade e isolamento fazem parte das quatro preocupações últimas de Yalom — misturar as listas é pegadinha frequente."}, {"q": "A técnica logoterapêutica em que o paciente é orientado a desejar ou fazer exatamente o que teme é a:", "opts": ["Modulação de atitude", "Intenção paradoxal", "Diálogo socrático", "Derreflexão"], "correct": 1, "norm": "intenção paradoxal", "feedback": "Na intenção paradoxal, o paciente deseja o que teme (ex.: 'hoje vou suar como nunca'), usando o autodistanciamento e o humor para quebrar a ansiedade antecipatória. É indicada em fobias e no 'medo do medo'. A derreflexão é outra técnica, com outro alvo."}, {"q": "As quatro 'preocupações últimas' (ou dados da existência) descritas por Irvin Yalom são:", "opts": ["Morte, liberdade, isolamento e falta de sentido", "Morte, desejo, angústia e responsabilidade", "Sofrimento, culpa, morte e falta de sentido", "Angústia, liberdade, culpa e isolamento social e afetivo"], "correct": 0, "norm": "Yalom — quatro preocupações últimas", "feedback": "Em Psicoterapia Existencial (1980), Yalom descreve morte, liberdade (com responsabilidade), isolamento existencial e falta de sentido como dados da existência que geram angústia. Incluir 'culpa' ou 'sofrimento' mistura Yalom com a tríade trágica de Frankl."}, {"q": "Rollo May teve papel histórico importante porque:", "opts": ["Criou a logoterapia a partir dos campos de concentração", "Levou a psicologia existencial europeia aos Estados Unidos", "Fundou a Daseinsanalyse em diálogo direto com Heidegger", "Formulou a teoria da tendência atualizante do organismo humano"], "correct": 1, "norm": "Rollo May", "feedback": "Com o livro Existence (1958), May apresentou aos EUA textos de Binswanger, Minkowski e outros, e depois falou em psicologia 'existencial-humanista'. A Daseinsanalyse é de Binswanger e Boss; a logoterapia, de Frankl; a tendência atualizante, de Rogers."}]}, "4": {"label": "Nível 4 — Distinções que caem em prova", "questions": [{"q": "Para Karl Jaspers, em Psicopatologia Geral (1913), a diferença entre explicar e compreender é que:", "opts": ["Explicar é o método da psicologia; compreender, o da filosofia", "Compreender busca leis estatísticas sobre o funcionamento cerebral", "Explicar busca nexos causais; compreender apreende nexos de sentido", "Compreender busca nexos causais; explicar apreende nexos de sentido"], "correct": 2, "norm": "Jaspers — explicar × compreender", "feedback": "Jaspers, inspirado em Dilthey, distingue explicar (Erklären: relações de causa, típicas das ciências naturais) de compreender (Verstehen: apreender como um estado psíquico decorre de outro pelo sentido). Atribuir à compreensão a busca de leis causais é distrator recorrente."}, {"q": "A diferença entre intenção paradoxal e derreflexão, em Frankl, é que:", "opts": ["A intenção paradoxal usa o autodistanciamento; a derreflexão, a autotranscendência", "As duas são a mesma técnica, com nomes diferentes em cada obra", "A intenção paradoxal trata insônia; a derreflexão, fobias e pânico", "A derreflexão usa o autodistanciamento; a intenção paradoxal, a autotranscendência"], "correct": 0, "norm": "intenção paradoxal × derreflexão", "feedback": "Na intenção paradoxal, a pessoa se distancia do sintoma desejando o que teme (autodistanciamento) — útil em fobias e ansiedade antecipatória. Na derreflexão, ela tira a atenção de si e a volta para algo ou alguém fora (autotranscendência) — útil quando a hiper-reflexão atrapalha, como na insônia e em disfunções sexuais."}, {"q": "A principal diferença entre a psicologia humanista e a fenomenológico-existencial é que:", "opts": ["O humanismo supõe uma tendência inata ao crescimento; a outra recusa essa natureza", "A fenomenologia supõe uma tendência inata ao crescimento; o humanismo recusa essa ideia", "Não há diferença: são apenas nomes diferentes para a mesma abordagem clínica", "O humanismo é determinista; a fenomenologia-existencial defende a liberdade humana"], "correct": 0, "norm": "humanismo × fenomenologia-existencial", "feedback": "As duas se opõem ao determinismo e valorizam a experiência, mas o humanismo (Rogers, Maslow) mantém a ideia de uma natureza interior que tende à autorrealização. A fenomenologia-existencial não supõe essa essência prévia: a existência se faz no mundo. Tratá-las como sinônimos é erro frequente."}, {"q": "Sobre Binswanger e Boss, é correto afirmar que:", "opts": ["Boss criou o termo Daseinsanalyse; Binswanger a aproximou do próprio Heidegger", "Heidegger aprovou integralmente a leitura de Binswanger sobre o cuidado", "Os dois eram filósofos e nunca atenderam pacientes na clínica", "Binswanger criou o termo Daseinsanalyse; Boss a aproximou do próprio Heidegger"], "correct": 3, "norm": "Binswanger × Boss", "feedback": "Binswanger foi pioneiro e partiu de Husserl e de Ser e Tempo; Heidegger criticou sua leitura, especialmente quando ele propôs o amor como complemento ao cuidado. Boss, em diálogo direto com Heidegger em Zollikon, desenvolveu uma Daseinsanalyse terapêutica mais fiel ao filósofo. Ambos eram psiquiatras."}, {"q": "A 'análise existencial' de Alfried Längle diferencia-se da logoterapia clássica de Frankl porque:", "opts": ["Organiza-se só na vontade de sentido, deixando de lado outras motivações humanas", "Organiza-se em quatro motivações fundamentais, não só na vontade de sentido", "Baseia-se em Heidegger e é o mesmo que a Daseinsanalyse de Boss", "Foi criada por Frankl antes da logoterapia, nos anos 1930"], "correct": 1, "norm": "Längle × Frankl", "feedback": "Längle reelaborou a análise existencial como psicoterapia própria, com quatro motivações fundamentais (poder ser no mundo, gostar de viver, poder ser si mesmo e sentido). Para ele, a falta de sentido não é a única fonte de sofrimento. Apostilas costumam atribuir essas quatro motivações a Frankl, o que está errado."}, {"q": "Para Heidegger, a 'decadência' (Verfallen) — o estar absorvido no cotidiano e no impessoal — deve ser entendida como:", "opts": ["Um sintoma de depressão, que indica perda de energia vital", "Um estágio infantil, superado na vida adulta saudável", "Um modo de ser cotidiano do Dasein, sem sentido pejorativo", "Uma queda moral, que o terapeuta deve corrigir no paciente"], "correct": 2, "norm": "decadência — Heidegger", "feedback": "Heidegger diz expressamente que a decadência não tem significado pejorativo: é o modo mais imediato e frequente de existir. Ler isso como defeito moral ou sintoma é erro comum — e, na clínica, leva a julgar o paciente em vez de compreendê-lo."}, {"q": "Sobre Jaspers e a fenomenologia, é correto afirmar que:", "opts": ["Fundou a Daseinsanalyse com base na analítica existencial de Heidegger", "Usou a fenomenologia para buscar as causas orgânicas dos transtornos", "Rejeitou a fenomenologia e defendeu só a medida objetiva dos sintomas psíquicos", "Usou a fenomenologia como método descritivo das vivências na psicopatologia"], "correct": 3, "norm": "Jaspers — psicopatologia fenomenológica", "feedback": "Em Psicopatologia Geral, Jaspers usa a fenomenologia para descrever como o paciente vive suas experiências (forma e conteúdo das vivências). Não fundou a Daseinsanalyse — isso é de Binswanger e Boss — e não buscava causas pela fenomenologia: a explicação causal era outro método."}, {"q": "Em relação à ação terapêutica, a logoterapia difere da Daseinsanalyse porque:", "opts": ["Recusa qualquer técnica, centrando-se só na compreensão do existir", "Propõe técnicas específicas, como a intenção paradoxal e a derreflexão", "Tem base em Heidegger, enquanto a Daseinsanalyse se baseia em Viktor Frankl", "É uma escola humanista, enquanto a Daseinsanalyse é comportamental"], "correct": 1, "norm": "logoterapia × Daseinsanalyse", "feedback": "Frankl propôs técnicas nomeadas (intenção paradoxal, derreflexão, diálogo socrático) e via a logoterapia como integrável a outros tratamentos. A Daseinsanalyse desconfia de técnicas e privilegia a compreensão dos modos de existir. Ambas são existenciais, com caminhos clínicos diferentes."}, {"q": "A diferença entre a 'tríade trágica' de Frankl e as 'preocupações últimas' de Yalom é que:", "opts": ["As duas listas são idênticas, mudando só o nome dado por cada autor", "Frankl trata só da morte; Yalom trata só da falta de sentido", "Frankl fala de sofrimento, culpa e morte; Yalom, de morte, liberdade, isolamento e sentido", "Frankl fala de morte, liberdade, isolamento e sentido; Yalom, de sofrimento, culpa e morte"], "correct": 2, "norm": "Frankl × Yalom", "feedback": "A tríade trágica (sofrimento, culpa e morte) é o que todos enfrentam, e diante dela Frankl propõe o otimismo trágico. As quatro preocupações de Yalom (morte, liberdade, isolamento existencial e falta de sentido) são fontes de angústia a trabalhar na terapia. A morte aparece nas duas; o resto não."}, {"q": "Ao trabalhar com um cliente, o terapeuta fenomenológico-existencial pratica a 'suspensão' (epoché) quando:", "opts": ["Deixa de lado seus pressupostos para que a experiência do cliente apareça", "Suspende a sessão sempre que o cliente apresenta forte emoção", "Suspende o julgamento clínico e concorda com tudo o que o cliente diz na sessão", "Deixa de lado a experiência do cliente para aplicar a teoria correta"], "correct": 0, "norm": "epoché na clínica", "feedback": "Na clínica, a epoché é o esforço do terapeuta de pôr entre parênteses suas teorias, diagnósticos prontos e valores, para que o modo de existir do cliente se mostre. Não é concordar com tudo nem abrir mão do pensamento clínico: é não decidir de antemão o que o cliente é."}]}, "5": {"label": "Nível 5 — Clínica e casos", "questions": [{"q": "Paciente com medo intenso de suar em reuniões passa a suar ainda mais por antecipar o vexame. Na logoterapia, a técnica indicada é:", "opts": ["Diálogo socrático: discutir o sentido de sua carreira profissional", "Derreflexão: desviar a atenção do suor para o conteúdo da reunião", "Intenção paradoxal: propor que ele tente suar o máximo possível", "Modificação de atitude: aceitar o sofrimento inevitável da timidez"], "correct": 2, "norm": "intenção paradoxal — caso clínico", "feedback": "O ciclo é o de ansiedade antecipatória: o medo de suar produz o suor. A intenção paradoxal propõe desejar o sintoma ('vou mostrar como suo bem'), o que, com humor e autodistanciamento, quebra o ciclo. É o exemplo clássico dado pelo próprio Frankl."}, {"q": "Paciente com insônia passa a noite vigiando se o sono está chegando, e quanto mais se observa, menos dorme. Na logoterapia, a técnica indicada é:", "opts": ["Intenção paradoxal: tentar ficar acordado de propósito a noite toda", "Diálogo socrático: descobrir o sentido oculto da insônia", "Modificação de atitude: aceitar que nunca mais vai dormir bem", "Derreflexão: tirar o foco de si e voltá-lo para outra coisa"], "correct": 3, "norm": "derreflexão — caso clínico", "feedback": "Aqui o problema é a hiper-reflexão — observar-se demais impede o processo natural. A derreflexão tira a atenção de si e a dirige a algo fora (autotranscendência). Frankl também usava a intenção paradoxal na insônia, mas o núcleo deste caso é a auto-observação excessiva."}, {"q": "Um homem de 45 anos, bem-sucedido, diz: 'Tenho tudo e sinto um vazio enorme; nada parece valer a pena'. Na logoterapia, isso é lido principalmente como:", "opts": ["Conflito entre desejos inconscientes e exigências morais", "Vazio existencial, ligado à frustração da vontade de sentido", "Déficit de reforçadores positivos no ambiente de trabalho atual", "Crise de identidade típica da adolescência tardia"], "correct": 1, "norm": "vazio existencial", "feedback": "Ter conforto e ainda assim sentir vazio é a descrição do vazio existencial: a vontade de sentido não encontra resposta. O trabalho logoterapêutico ajuda a pessoa a descobrir sentido em criações, vivências ou atitudes — não a encontrar causas ocultas."}, {"q": "No plantão psicológico, chega uma estudante aflita após uma briga com a família. A postura mais coerente com o plantão é:", "opts": ["Acolher a urgência daquele momento, sem exigir continuidade", "Aplicar testes para chegar a um diagnóstico preciso", "Fazer triagem e encaminhar para a fila de psicoterapia", "Marcar uma série fixa de sessões de psicoterapia breve focal"], "correct": 0, "norm": "plantão psicológico", "feedback": "O plantão é um atendimento à demanda emergente, centrado na pessoa e no momento, que pode se encerrar ali mesmo. Não é triagem nem psicoterapia breve com número fixo de sessões. Nasceu no Serviço de Aconselhamento Psicológico do IPUSP (1969), ligado à Abordagem Centrada na Pessoa, e depois se abriu à fenomenologia existencial."}, {"q": "Um cliente diz: 'Sou assim mesmo, sempre fui inseguro, não tem jeito'. Numa leitura sartriana, essa fala pode expressar:", "opts": ["Autenticidade: assumir com honestidade quem ele realmente é", "Introjeção de uma regra externa, como descreve a Gestalt", "Angústia sem objeto, típica do ser-para-a-morte heideggeriano", "Má-fé: tratar-se como coisa pronta para fugir da liberdade"], "correct": 3, "norm": "má-fé — leitura clínica", "feedback": "'Sou assim' transforma o modo de agir em natureza fixa e retira a responsabilidade de escolher — é a má-fé sartriana. O terapeuta não precisa confrontar, mas pode ajudar a pessoa a ver as escolhas que ela faz ao se descrever assim."}, {"q": "Uma terapeuta recebe um cliente já com o laudo de 'transtorno de personalidade' e começa a ouvir tudo a partir desse rótulo. Do ponto de vista fenomenológico-existencial, o problema é:", "opts": ["Não ter aplicado novos testes para confirmar o diagnóstico recebido", "Não ter interpretado a origem infantil do transtorno de personalidade", "Ouvir pelo rótulo, em vez de compreender o modo de existir do cliente", "Ter aceitado atender alguém já diagnosticado por outro profissional"], "correct": 2, "norm": "suspensão de pressupostos na clínica", "feedback": "O diagnóstico pode ser informação útil, mas, se vira lente única, impede o cliente de aparecer como é. A postura fenomenológica pede pôr o rótulo entre parênteses e compreender como aquela pessoa vive, sente e se relaciona — e não buscar mais testes ou interpretações."}, {"q": "Pela leitura de Forghieri, um cliente que se relaciona bem com os colegas, mas não consegue dizer o que ele próprio sente e quer, tem mais dificuldade no:", "opts": ["Mundo compartilhado, ligado ao trabalho e à vida em comunidade", "Mundo circundante, ligado ao ambiente físico e ao próprio corpo biológico", "Mundo humano, ligado à convivência e às relações com os outros", "Mundo próprio, ligado à relação consigo e aos próprios significados"], "correct": 3, "norm": "Forghieri — três mundos", "feedback": "Forghieri descreve o ser-no-mundo em três dimensões: circundante (ambiente e corpo), humano (convivência) e próprio (relação consigo, significados pessoais). Quem convive bem, mas não sabe de si, tem o mundo próprio restrito. 'Mundo compartilhado' não é uma das três dimensões."}, {"q": "Paciente com doença grave diz que nada mais faz sentido porque 'não posso mais trabalhar'. Na logoterapia, um caminho é ajudá-lo a perceber que:", "opts": ["A atitude diante do sofrimento inevitável também é fonte de sentido", "Sem trabalho não há sentido, e é preciso aceitar esse fim com calma", "O sofrimento deve ser eliminado antes de qualquer busca de sentido", "O sentido da vida está no prazer, e ele precisa buscar novos prazeres"], "correct": 0, "norm": "valores de atitude — Frankl", "feedback": "Quando criar ou viver experiências fica limitado, ainda resta o valor de atitude: a forma como a pessoa enfrenta o sofrimento que não pode ser evitado. Para Frankl, essa é a possibilidade de sentido que permanece até o fim — sem romantizar o sofrimento evitável."}, {"q": "Um paciente psicótico relata que 'o mundo ficou estranho, distante, como um cenário'. Numa leitura daseinsanalítica, o terapeuta procura principalmente:", "opts": ["Interpretar a fala como defesa contra um desejo recalcado", "Compreender como o modo de ser-no-mundo do paciente se alterou", "Corrigir a percepção do paciente, mostrando que o mundo é igual", "Explicar a vivência pelos neurotransmissores e pela genética"], "correct": 1, "norm": "leitura daseinsanalítica da psicose", "feedback": "A Daseinsanalyse descreve a psicose como transformação do modo de existir — da espacialidade, da temporalidade, das relações. Não nega a dimensão biológica, mas seu foco é compreender como o mundo se mostra para aquele paciente, sem corrigir nem interpretar de fora."}, {"q": "Um cliente teme fazer qualquer escolha importante porque 'e se eu errar?' e fica paralisado. Numa leitura existencial, o terapeuta pode trabalhar a ideia de que:", "opts": ["A paralisia indica um trauma infantil que precisa ser descoberto", "Não escolher também é escolha, e a angústia faz parte da liberdade", "A angústia vai sumir assim que ele encontrar a escolha certa", "O terapeuta deve escolher por ele para aliviar o sofrimento"], "correct": 1, "norm": "liberdade e angústia na clínica", "feedback": "Para os existencialistas, a angústia acompanha a liberdade: escolher sempre envolve risco, e adiar a escolha já é escolher. O trabalho não é eliminar a angústia nem decidir pelo cliente, mas ajudá-lo a assumir a responsabilidade pelas próprias escolhas."}]}, "6": {"label": "Nível 6 — Precisão avançada", "questions": [{"q": "Nas traduções brasileiras de Ser e Tempo, 'presença' (Márcia Schuback) e 'ser-aí' (Fausto Castilho e outros) correspondem a:", "opts": ["Dois conceitos distintos: um para o eu e outro para o mundo", "Sorge e Dasein, respectivamente, na edição de cada tradutor", "Dasein e das Man, respectivamente, em cada tradução", "O mesmo termo, Dasein, em escolhas diferentes de tradução"], "correct": 3, "norm": "traduções de Heidegger", "feedback": "'Presença' e 'ser-aí' traduzem o mesmo Dasein — a escolha de 'presença' é minoritária entre estudiosos, mas aparece na edição da Vozes. Da mesma forma, 'cura' e 'cuidado' traduzem Sorge, e 'impessoal' e 'a-gente' traduzem das Man. Apostilas às vezes tratam as traduções como conceitos diferentes."}, {"q": "Heidegger distingue dois modos extremos de preocupação com o outro (Fürsorge). O modo que favorece a autonomia do outro é aquele que:", "opts": ["Antecipa-se ao outro e o devolve ao seu próprio cuidar", "Substitui o outro, assumindo por ele aquilo que lhe cabe", "Ocupa-se das coisas do mundo, sem se voltar ao outro", "Domina o outro, decidindo o que é melhor para a vida dele"], "correct": 0, "norm": "preocupação substitutiva × antecipadora", "feedback": "Na preocupação substitutiva (dominadora), tira-se do outro o seu cuidado, tornando-o dependente. Na antecipadora (libertadora), ajuda-se o outro a assumir o próprio cuidar. Para a clínica, é um modelo de relação: o terapeuta não vive pelo cliente. 'Ocupar-se de coisas' é ocupação (Besorgen), não preocupação."}, {"q": "Na fenomenologia de Husserl, a correlação noese–noema distingue:", "opts": ["O objeto tal como é visado (noese) e o ato de visar (noema)", "O ato de visar (noese) e o objeto tal como é visado (noema)", "O corpo físico (noese) e a mente consciente (noema)", "O inconsciente (noese) e o consciente (noema)"], "correct": 1, "norm": "noese e noema — Husserl", "feedback": "Noese é o polo do ato (perceber, lembrar, imaginar); noema é o objeto tal como aparece nesse ato, o sentido visado. Juntos expressam a intencionalidade. Inverter os termos é a armadilha mais comum em itens avançados."}, {"q": "Binswanger propôs complementar o cuidado (Sorge) heideggeriano com outra dimensão do existir, o que Heidegger criticou. Essa dimensão é:", "opts": ["A angústia", "A vontade", "O amor", "O desejo"], "correct": 2, "norm": "Binswanger — amor e cuidado", "feedback": "Binswanger achou que o cuidado não dava conta do 'nós' do encontro amoroso e propôs o amor (Liebe) como dimensão complementar. Heidegger respondeu que ele havia entendido o cuidado como algo psicológico, e não como estrutura ontológica do Dasein."}, {"q": "No método fenomenológico de pesquisa de Amedeo Giorgi, a sequência dos passos é:", "opts": ["Unidades de significado → sentido do todo → síntese → linguagem psicológica", "Categorias prévias → contagem de frequências → sentido do todo → síntese", "Sentido do todo → unidades de significado → linguagem psicológica → síntese", "Sentido do todo → categorias prévias → contagem de frequências → síntese"], "correct": 2, "norm": "método de Giorgi", "feedback": "Giorgi propõe: ler para captar o sentido do todo; dividir em unidades de significado; transformá-las em expressões de caráter psicológico; e sintetizar a estrutura geral. Categorias prévias e contagem de frequências são da análise de conteúdo, não do método fenomenológico."}, {"q": "Para Merleau-Ponty, em Fenomenologia da Percepção (1945), o 'corpo próprio' é:", "opts": ["O corpo-objeto estudado pela fisiologia, como soma de órgãos e funções", "Uma ilusão da consciência, que se separa do mundo material", "O esquema de ação aprendido por reforço desde a infância", "O corpo vivido, sujeito da percepção e veículo do ser no mundo"], "correct": 3, "norm": "corpo próprio — Merleau-Ponty", "feedback": "Merleau-Ponty distingue o corpo objetivo (o da fisiologia, visto de fora) do corpo próprio, vivido: é por ele que percebemos e habitamos o mundo. O corpo não é coisa entre coisas, e sim nosso modo de estar no mundo."}, {"q": "A 'insegurança ontológica primária', com angústias de engolfamento, implosão e petrificação, foi descrita por:", "opts": ["Karl Jaspers, em Psicopatologia Geral", "Ronald Laing, em O eu dividido", "Ludwig Binswanger, em O caso Ellen West", "Martin Heidegger, em Ser e Tempo"], "correct": 1, "norm": "Laing — insegurança ontológica", "feedback": "Em O eu dividido (1960), Laing descreve pessoas que não se sentem seguras de existir como alguém real e contínuo, temendo ser engolidas, invadidas ou petrificadas pelos outros. É uma leitura existencial da esquizoidia. Atribuir o conceito a Heidegger ou a Binswanger é erro de atribuição comum."}, {"q": "Eugène Minkowski, representante da psicopatologia fenomenológica francesa, descreveu a esquizofrenia como:", "opts": ["Perda do contato vital com a realidade", "Insegurança ontológica primária", "Fruto de uma mãe esquizofrenogênica e fria", "Cisão entre forma e conteúdo"], "correct": 0, "norm": "Minkowski — contato vital", "feedback": "Em obras como O tempo vivido, Minkowski descreve a esquizofrenia como perda do contato vital com a realidade, com alteração da vivência do tempo. 'Insegurança ontológica' é de Laing; a distinção forma e conteúdo é de Jaspers; 'mãe esquizofrenogênica' é de Fromm-Reichmann."}, {"q": "Um autor descreve a clínica de Heidegger como 'psicologia humanista que põe o homem no centro e foca suas necessidades de modo isolado'. Essa descrição é:", "opts": ["Correta, se aplicada só à fase tardia de Medard Boss", "Incorreta: o Dasein é ser-no-mundo e ser-com, nunca isolado", "Incorreta só por omitir a tendência atualizante própria do Dasein", "Correta: a Daseinsanalyse é a principal escola humanista"], "correct": 1, "norm": "Daseinsanalyse ≠ humanismo", "feedback": "A Daseinsanalyse não é humanista: Heidegger criticou o humanismo na Carta sobre o humanismo, e o Dasein é sempre ser-no-mundo e ser-com, nunca um indivíduo isolado. A tendência atualizante é de Rogers, não de Heidegger. Essa armadilha já caiu em concurso."}, {"q": "Sobre a origem histórica do plantão psicológico no Brasil, é correto afirmar que:", "opts": ["Surgiu em 1969 no SAP do IPUSP, ligado à Abordagem Centrada na Pessoa", "Surgiu em 1969 em Zollikon, ligado à Daseinsanalyse clínica de Medard Boss", "Surgiu nos anos 2000 no SUS, como modalidade de triagem para a fila", "Surgiu em 1987 na PUC-SP, como psicoterapia breve focal de Frankl"], "correct": 0, "norm": "plantão psicológico — história", "feedback": "O plantão nasceu no Serviço de Aconselhamento Psicológico do Instituto de Psicologia da USP, em 1969, sob coordenação de Rachel Rosenberg, inspirado nas walk-in clinics e ligado à ACP. Miguel Mahfoud fez sua primeira sistematização em 1987. A abertura à fenomenologia existencial veio depois."}]}};
+const LEVEL_DESC = {"1": "Fundamentos da fenomenologia", "2": "Heidegger e a Daseinsanalyse", "3": "Existencialistas e logoterapia", "4": "Distinções que caem em prova", "5": "Clínica e casos", "6": "Precisão avançada"};
+const MAX_LEVEL = 6;
+let unlocked = {"1":true,"2":false,"3":false,"4":false,"5":false,"6":false};
+let completed = {"1":false,"2":false,"3":false,"4":false,"5":false,"6":false};
+const SAVE_KEY = "pq_fenex_v1";
+function salvarProgresso(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({c:completed})); }catch(e){} }
+(function(){ try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(s&&s.c){ for(const k in completed){ if(s.c[k]){ completed[k]=true; unlocked[k]=true; const n=(+k)+1; if(n<=MAX_LEVEL) unlocked[n]=true; } } } }catch(e){} })();
+let state = { currentLevel: null, currentQ: 0, score: 0, answered: false, lastPassed: false };
+
+function startLevel(lvl) {
+  if (!LEVELS[lvl] || !unlocked[lvl]) return;
+  state.currentLevel = lvl; state.currentQ = 0; state.score = 0; state.answered = false;
+  document.getElementById('level-select').style.display = 'none';
+  document.getElementById('completion-banner').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('quiz-level-label').textContent = `Nível ${lvl}`;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const level = LEVELS[state.currentLevel];
+  const q = level.questions[state.currentQ];
+  const total = level.questions.length;
+  state.answered = false;
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('question-counter').textContent = `Pergunta ${state.currentQ + 1} de ${total}`;
+  document.getElementById('progress-fill').style.width = `${(state.currentQ / total) * 100}%`;
+  document.getElementById('question-text').textContent = q.q;
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(i, btn);
+    list.appendChild(btn);
+  });
+}
+
+function selectOption(idx, btn) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = LEVELS[state.currentLevel].questions[state.currentQ];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+  const feedbackBox = document.getElementById('feedback-box');
+  if (idx === q.correct) {
+    state.score++;
+    btn.classList.add('correct');
+    feedbackBox.className = 'feedback-box correct';
+    document.getElementById('feedback-label').textContent = '✓ Correto';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('reveal-correct');
+    feedbackBox.className = 'feedback-box wrong';
+    document.getElementById('feedback-label').textContent = '✗ Incorreto';
+  }
+  const normHtml = q.norm ? `<span class="feedback-norm">📌 Base: ${q.norm}</span>` : '';
+  document.getElementById('feedback-text').innerHTML = q.feedback + normHtml;
+  feedbackBox.style.display = 'block';
+  const nextBtn = document.getElementById('next-btn');
+  const isLast = state.currentQ === LEVELS[state.currentLevel].questions.length - 1;
+  nextBtn.textContent = isLast ? 'Ver resultado →' : 'Próxima pergunta →';
+  nextBtn.style.display = 'block';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= LEVELS[state.currentLevel].questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('share-btn').style.display = 'inline-block';
+  const lvl = state.currentLevel;
+  const total = LEVELS[lvl].questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  const passed = pct >= PASS;
+  state.lastPassed = passed;
+  document.getElementById('result-score').textContent = `${state.score}/${total}`;
+  document.getElementById('result-score-label').textContent = `${pct}% de acerto`;
+  let emoji, title, msg;
+  if (pct === 100) { emoji = '🏆'; title = 'Perfeito!'; msg = 'Gabaritou — de Husserl a Frankl, sem confundir quem disse o quê.'; }
+  else if (pct >= PASS) { emoji = '🎯'; title = 'Aprovado!'; msg = 'Sólido. Revise os itens que escaparam e siga em frente com confiança.'; }
+  else { emoji = '📖'; title = 'Revisar antes de continuar'; msg = `Abaixo de ${PASS}%. Revise o conteúdo deste nível e tente novamente — é preciso ${PASS}% para desbloquear o próximo.`; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-message').textContent = msg;
+
+  if (passed) {
+    completed[lvl] = true;
+    if (lvl < MAX_LEVEL) unlocked[lvl + 1] = true;
+    salvarProgresso();
+  }
+  const nextBtn = document.getElementById('next-level-btn');
+  if (lvl >= MAX_LEVEL) {
+    nextBtn.textContent = passed ? 'Módulo concluído ✓' : 'Refazer para concluir';
+    nextBtn.disabled = passed;
+  } else {
+    nextBtn.textContent = 'Próximo nível →';
+    nextBtn.disabled = !passed;
+  }
+  updateLevelCards();
+}
+
+function updateLevelCards() {
+  for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+    const card = document.getElementById('card-' + lvl);
+    const status = document.getElementById('status-' + lvl);
+    card.classList.remove('completed', 'locked');
+    card.onclick = null;
+    if (completed[lvl]) {
+      card.classList.add('completed');
+      status.className = 'level-status done';
+      status.textContent = '✓ Concluído';
+      card.onclick = () => startLevel(lvl);
+    } else if (unlocked[lvl]) {
+      status.className = 'level-status available';
+      status.textContent = 'Disponível';
+      card.onclick = () => startLevel(lvl);
+    } else {
+      card.classList.add('locked');
+      status.className = 'level-status locked-txt';
+      status.textContent = '🔒 Bloqueado';
+    }
+  }
+}
+
+function retryLevel() { startLevel(state.currentLevel); }
+
+function goNextLevel() {
+  const next = state.currentLevel + 1;
+  if (next <= MAX_LEVEL && unlocked[next]) startLevel(next);
+  else backToMenu();
+}
+
+function backToMenu() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('level-select').style.display = 'block';
+  updateLevelCards();
+  const allDone = Object.keys(completed).every(k => completed[k]);
+  document.getElementById('completion-banner').style.display = allDone ? 'block' : 'none';
+}
+
+function aplicarAcesso() {
+  if (MODO === "demo" && !GRATIS_NA_DEMO) {
+    document.getElementById('level-select').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('paywall').style.display = 'block';
+    var btn = document.getElementById('btn-venda');
+    if (LINK_VENDA && LINK_VENDA !== "#") {
+      btn.setAttribute('href', LINK_VENDA);
+    } else {
+      btn.style.opacity = '.55';
+      btn.style.cursor = 'not-allowed';
+      btn.onclick = function (e) { e.preventDefault(); };
+      document.getElementById('aviso-link').style.display = 'block';
+    }
+  }
+}
+aplicarAcesso();
+updateLevelCards();
+
+/* ===== COMPARTILHAR RESULTADO ===== */
+const MODULO_NOME = "Abordagem Fenomenológico-Existencial";
+const URL_SHARE = "https://psico-quiz-six.vercel.app";
+async function compartilharResultado() {
+  if (!state || !state.currentLevel) return;
+  const lvl = state.currentLevel;
+  const total = LEVELS[lvl].questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  const texto = `🧠 Acertei ${state.score}/${total} (${pct}%) em ${MODULO_NOME} (Nível ${lvl}) no PsicoQuiz\n\n${URL_SHARE}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'PsicoQuiz · ' + MODULO_NOME, text: texto });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texto);
+      alert('Resultado copiado! Cole onde quiser compartilhar.');
+    } else {
+      prompt('Copie o texto abaixo:', texto);
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    try {
+      await navigator.clipboard.writeText(texto);
+      alert('Resultado copiado!');
+    } catch (e2) {
+      prompt('Copie o texto abaixo:', texto);
+    }
+  }
+}
+</script>
+<footer style="width:100%; max-width:720px; text-align:center; margin-top:40px; padding-top:18px; border-top:1px solid var(--border); font-size:12px; color:var(--text-dimmer); line-height:1.6;">
+  Claudio Marinho de Albuquerque · CRP-02/20303
+</footer>
+</body>
+</html>
