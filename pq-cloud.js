@@ -65,7 +65,7 @@
     modo = modo || "entrar";
     var titulo = modo === "criar" ? "Criar conta" : "Entrar";
     var sub = modo === "criar"
-      ? "Use o mesmo e-mail da sua compra na Kiwify. Depois de criar, confirme pelo link enviado ao seu e-mail."
+      ? "Use o mesmo e-mail da sua compra na Kiwify e escolha uma senha. O acesso é liberado na hora."
       : "Entre com o e-mail da sua compra para acessar os módulos e salvar seu progresso na nuvem.";
     overlay(
       '<h2>' + titulo + '</h2><p>' + sub + '</p>' +
@@ -87,10 +87,12 @@
       var b = document.getElementById("pq-go"); b.disabled = true; msg("Aguarde…");
       try {
         if (modo === "criar") {
-          var r = await sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + location.pathname } });
-          if (r.error) throw r.error;
-          if (r.data && r.data.session) { await depoisDoLogin(r.data.session); return; }
-          msg("Conta criada. Abra o e-mail de confirmação que enviamos e depois volte aqui para entrar.", "ok");
+          var c = await conta({ action: "signup", email: email, password: pass });
+          if (c.error) throw new Error(c.error);
+          var s1 = await sb.auth.signInWithPassword({ email: email, password: pass });
+          if (s1.error) throw s1.error;
+          await depoisDoLogin(s1.data.session);
+          return;
         } else {
           var s = await sb.auth.signInWithPassword({ email: email, password: pass });
           if (s.error) throw s.error;
@@ -102,19 +104,31 @@
     };
   }
 
+  async function conta(payload) {
+    try {
+      var r = await fetch(SB_URL + "/functions/v1/pq-account", { method: "POST", headers: { "Content-Type": "application/json", "apikey": SB_KEY }, body: JSON.stringify(payload) });
+      return await r.json();
+    } catch (e) { return { error: "Sem conexão com o servidor. Verifique a internet." }; }
+  }
+
   function telaEsqueci() {
-    overlay('<h2>Recuperar senha</h2><p>Enviaremos um link para você criar uma nova senha.</p>' +
+    overlay('<h2>Criar nova senha</h2><p>Informe o e-mail da compra e o código do pedido da Kiwify (aparece no e-mail de confirmação da compra). Depois escolha a nova senha.</p>' +
       '<form id="pq-form"><label for="pq-email">E-mail</label><input id="pq-email" type="email" autocomplete="email" required>' +
-      '<button class="pq-btn" id="pq-go" type="submit">Enviar link</button></form><div id="pq-msg" class="pq-msg"></div>' +
+      '<label for="pq-order">Código do pedido</label><input id="pq-order" type="text" autocomplete="off" required>' +
+      '<label for="pq-pass">Nova senha</label><input id="pq-pass" type="password" minlength="6" autocomplete="new-password" required>' +
+      '<button class="pq-btn" id="pq-go" type="submit">Salvar nova senha</button></form><div id="pq-msg" class="pq-msg"></div>' +
       '<div class="pq-row"><button class="pq-link" id="pq-back">Voltar para entrar</button></div>');
     document.getElementById("pq-back").onclick = function () { telaLogin("entrar"); };
     document.getElementById("pq-form").onsubmit = async function (ev) {
       ev.preventDefault();
       var b = document.getElementById("pq-go"); b.disabled = true; msg("Aguarde…");
       var email = document.getElementById("pq-email").value.trim().toLowerCase();
-      var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-      if (r.error) { msg(traduz(r.error), "err"); b.disabled = false; return; }
-      msg("Se houver conta com esse e-mail, o link chegará em alguns minutos.", "ok");
+      var pass = document.getElementById("pq-pass").value;
+      var r = await conta({ action: "reset", email: email, order: document.getElementById("pq-order").value.trim(), password: pass });
+      if (r.error) { msg(r.error, "err"); b.disabled = false; return; }
+      var s = await sb.auth.signInWithPassword({ email: email, password: pass });
+      if (s.error) { msg(traduz(s.error), "err"); b.disabled = false; return; }
+      await depoisDoLogin(s.data.session);
     };
   }
 
